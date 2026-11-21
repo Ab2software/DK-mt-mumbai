@@ -1281,8 +1281,9 @@ exports.getDeclaredResults = async (req, res) => {
     let sql = "SELECT * FROM result_chart";
     const params = [];
     if (date && date.trim() !== '') {
-      sql += " WHERE date = ?";
-      params.push(date.trim());
+      const d = date.trim();
+      sql += " WHERE (date = ? OR DATE(date) = ? OR date LIKE ?)";
+      params.push(d, d, `${d}%`);
     }
     sql += " ORDER BY id DESC LIMIT 100";
     const [results] = await db.query(sql, params);
@@ -1842,36 +1843,69 @@ exports.updateContact = async (req, res) => {
       address
     } = req.body;
 
-    await db.query(
-      `UPDATE contact_detail SET 
-        mobile = ?, 
-        alt_mobile = ?,
-        wp_mobile = ?, 
-        landline = ?,
-        alt_landline = ?,
-        email = ?,
-        alt_email = ?,
-        facebook = ?,
-        twitter = ?,
-        youtube = ?,
-        instagram = ?,
-        address = ?
-       WHERE id = 1`,
-      [
-        mobile || '',
-        alt_mobile || '',
-        wp_mobile || '',
-        landline || '',
-        alt_landline || '',
-        email || '',
-        alt_email || '',
-        facebook || '',
-        twitter || '',
-        youtube || '',
-        instagram || '',
-        address || ''
-      ]
-    );
+    // Ensure columns allow international length without truncation
+    try {
+      await db.query("ALTER TABLE contact_detail MODIFY COLUMN wp_mobile VARCHAR(100) DEFAULT ''");
+      await db.query("ALTER TABLE contact_detail MODIFY COLUMN mobile VARCHAR(100) DEFAULT ''");
+      await db.query("ALTER TABLE contact_detail MODIFY COLUMN alt_mobile VARCHAR(100) DEFAULT ''");
+    } catch (colErr) {}
+
+    const cleanWp = String(wp_mobile || '').trim();
+    const cleanMobile = String(mobile || '').trim();
+
+    const [existing] = await db.query('SELECT id FROM contact_detail LIMIT 1');
+    if (existing && existing.length > 0) {
+      await db.query(
+        `UPDATE contact_detail SET 
+          mobile = ?, 
+          alt_mobile = ?,
+          wp_mobile = ?, 
+          landline = ?,
+          alt_landline = ?,
+          email = ?,
+          alt_email = ?,
+          facebook = ?,
+          twitter = ?,
+          youtube = ?,
+          instagram = ?,
+          address = ?
+         WHERE id = ?`,
+        [
+          cleanMobile,
+          alt_mobile || '',
+          cleanWp,
+          landline || '',
+          alt_landline || '',
+          email || '',
+          alt_email || '',
+          facebook || '',
+          twitter || '',
+          youtube || '',
+          instagram || '',
+          address || '',
+          existing[0].id
+        ]
+      );
+    } else {
+      await db.query(
+        `INSERT INTO contact_detail (id, mobile, alt_mobile, wp_mobile, landline, alt_landline, email, alt_email, facebook, twitter, youtube, instagram, address)
+         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          cleanMobile,
+          alt_mobile || '',
+          cleanWp,
+          landline || '',
+          alt_landline || '',
+          email || '',
+          alt_email || '',
+          facebook || '',
+          twitter || '',
+          youtube || '',
+          instagram || '',
+          address || ''
+        ]
+      );
+    }
 
     return res.json({ success: '1', msg: 'Contact Details updated successfully' });
   } catch (err) {

@@ -256,7 +256,7 @@ const Support = () => {
   // Direct WhatsApp Connect Handler
   const handleOpenWhatsApp = (customText = '') => {
     const cleanWp = String(wpNumber || '').replace(/\D/g, '');
-    const finalWp = cleanWp.startsWith('91') && cleanWp.length > 10 ? cleanWp : (cleanWp ? `91${cleanWp}` : '919876543210');
+    const finalWp = cleanWp || '919876543210';
     const defaultMsg = `Hello Bharat Matka Support, I need assistance.${userName ? ` My name is ${userName}.` : ''}${userPhone ? ` Registered Mobile: ${userPhone}.` : ''}`;
     const textToSend = customText || defaultMsg;
     const url = `https://wa.me/${finalWp}?text=${encodeURIComponent(textToSend)}`;

@@ -94,9 +94,9 @@ const AdminSupportChat = ({ isMobile }) => {
 
   const handleSaveHelpline = async (e) => {
     e.preventDefault();
-    const cleanNum = helplineNumber.replace(/\D/g, '').slice(-10);
-    if (!cleanNum || cleanNum.length < 10) {
-      alert('Please enter a valid 10-digit mobile number for WhatsApp support.');
+    const cleanNum = helplineNumber.replace(/\D/g, '');
+    if (!cleanNum || cleanNum.length < 7) {
+      alert('Please enter a valid WhatsApp support number (including country code).');
       return;
     }
 
@@ -166,13 +166,13 @@ const AdminSupportChat = ({ isMobile }) => {
 
   const handleOpenWhatsAppChat = (phoneToUse, textToUse) => {
     const rawNum = phoneToUse || targetPhone;
-    const cleanNum = String(rawNum).replace(/\D/g, '').slice(-10);
-    if (!cleanNum || cleanNum.length < 10) {
-      alert('Please enter a valid 10-digit mobile number to chat on WhatsApp.');
+    const cleanNum = String(rawNum).replace(/\D/g, '');
+    if (!cleanNum || cleanNum.length < 7) {
+      alert('Please enter a valid mobile number to chat on WhatsApp.');
       return;
     }
     const finalMsg = textToUse !== undefined ? textToUse : messageBody;
-    const url = `https://wa.me/91${cleanNum}?text=${encodeURIComponent(finalMsg)}`;
+    const url = `https://wa.me/${cleanNum}?text=${encodeURIComponent(finalMsg)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -360,7 +360,7 @@ const AdminSupportChat = ({ isMobile }) => {
 
                 {helplineNumber && (
                   <a
-                    href={`https://wa.me/91${helplineNumber}?text=${encodeURIComponent('Hello! Testing official Bharat Matka support helpline.')}`}
+                    href={`https://wa.me/${String(helplineNumber).replace(/\D/g, '')}?text=${encodeURIComponent('Hello! Testing official Bharat Matka support helpline.')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{

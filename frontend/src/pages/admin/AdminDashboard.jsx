@@ -483,6 +483,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
   const [declareLoading, setDeclareLoading] = useState(false);
   const [declareError, setDeclareError] = useState('');
   const [declareSuccess, setDeclareSuccess] = useState('');
+  const [showDeclaredInDropdown, setShowDeclaredInDropdown] = useState(false);
 
   // Declared Results List & Winner Preview Modal States
   const [declaredResultsList, setDeclaredResultsList] = useState([]);
@@ -490,6 +491,39 @@ const AdminDashboard = ({ setAdminAuth }) => {
   const [showWinnerPreviewModal, setShowWinnerPreviewModal] = useState(false);
   const [previewWinnersData, setPreviewWinnersData] = useState({ totalWinners: 0, totalPayout: 0, winners: [] });
   const [previewLoading, setPreviewLoading] = useState(false);
+
+  // Helper: check if a game's result has already been declared for a session and date
+  const isGameDeclaredForSession = (gameName, session = declareSession, date = declareDate) => {
+    if (!gameName) return false;
+    const target = String(gameName).trim().toLowerCase();
+    const row = declaredResultsList.find(r => {
+      const gMatch = String(r.game_name || '').trim().toLowerCase() === target;
+      if (!gMatch) return false;
+      const rDate = String(r.date || '').trim();
+      const tDate = String(date || '').trim();
+      return rDate === tDate || rDate.startsWith(tDate) || tDate.startsWith(rDate);
+    });
+    if (!row) return false;
+    if (session === 'open') {
+      return Boolean(row.open_panna && String(row.open_panna).trim() !== '' && row.open_digit !== null && row.open_digit !== undefined && String(row.open_digit).trim() !== '');
+    } else {
+      return Boolean(row.close_panna && String(row.close_panna).trim() !== '' && row.close_digit !== null && row.close_digit !== undefined && String(row.close_digit).trim() !== '');
+    }
+  };
+
+  const declaredGamesCount = games.filter(g => isGameDeclaredForSession(g.games_name, declareSession, declareDate)).length;
+
+  const availableDeclareGames = games.filter(g => {
+    if (showDeclaredInDropdown) return true;
+    // Always keep currently selected game visible so user can see it or edit it
+    if (declareSelectedGame && String(g.games_name).trim().toLowerCase() === String(declareSelectedGame).trim().toLowerCase()) {
+      return true;
+    }
+    // Filter out games whose result has already been declared for this session and date
+    return !isGameDeclaredForSession(g.games_name, declareSession, declareDate);
+  });
+
+  const effectiveDeclareGame = declareSelectedGame || (availableDeclareGames[0]?.games_name || '');
 
   // Searchable Pana Dropdown & Auto Digit Calculation Helpers
   const [showOpenPanaDropdown, setShowOpenPanaDropdown] = useState(false);
@@ -2174,7 +2208,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
     setDeclareError('');
     setDeclareSuccess('');
 
-    const targetGame = declareSelectedGame || (games[0]?.games_name || '');
+    const targetGame = effectiveDeclareGame || declareSelectedGame || (availableDeclareGames[0]?.games_name || games[0]?.games_name || '');
     if (!targetGame) {
       setDeclareError('Please select a game');
       return;
@@ -2226,6 +2260,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
         setDeclareOpenResult('');
         setDeclareClosePana('');
         setDeclareCloseResult('');
+        setDeclareSelectedGame('');
         fetchDeclaredResults(declareDate);
         fetchAdminCoins();
       } else {
@@ -2274,7 +2309,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
   };
 
   const handlePreviewWinners = async () => {
-    const targetGame = declareSelectedGame || (games[0]?.games_name || '');
+    const targetGame = effectiveDeclareGame || declareSelectedGame || (availableDeclareGames[0]?.games_name || games[0]?.games_name || '');
     if (!targetGame) {
       alert('Please select a game first');
       return;
@@ -4832,28 +4867,32 @@ const AdminDashboard = ({ setAdminAuth }) => {
                           <td style={{ padding: '12px', whiteSpace: 'nowrap' }}>
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                               <span>{u.phone}</span>
-                              {u.phone && (
-                                <a
-                                  href={`https://wa.me/91${String(u.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${u.name || 'User'}, greeting from Bharat Matka Admin.`)}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  title={`Chat with ${u.name || 'User'} on WhatsApp`}
-                                  style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    backgroundColor: '#25D366',
-                                    color: '#ffffff',
-                                    borderRadius: '50%',
-                                    width: '24px',
-                                    height: '24px',
-                                    textDecoration: 'none',
-                                    boxShadow: '0 2px 6px rgba(37, 211, 102, 0.4)'
-                                  }}
-                                >
-                                  <MessageCircle size={14} />
-                                </a>
-                              )}
+                              {u.phone && (() => {
+                                const cleanUPhone = String(u.phone).replace(/\D/g, '');
+                                const userWa = cleanUPhone.length > 10 ? cleanUPhone : (cleanUPhone.length === 10 ? `91${cleanUPhone}` : cleanUPhone);
+                                return (
+                                  <a
+                                    href={`https://wa.me/${userWa}?text=${encodeURIComponent(`Hello ${u.name || 'User'}, greeting from Bharat Matka Admin.`)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title={`Chat with ${u.name || 'User'} on WhatsApp`}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      backgroundColor: '#25D366',
+                                      color: '#ffffff',
+                                      borderRadius: '50%',
+                                      width: '24px',
+                                      height: '24px',
+                                      textDecoration: 'none',
+                                      boxShadow: '0 2px 6px rgba(37, 211, 102, 0.4)'
+                                    }}
+                                  >
+                                    <MessageCircle size={14} />
+                                  </a>
+                                );
+                              })()}
                             </div>
                           </td>
                           <td style={{ padding: '12px' }}>{u.email || '-'}</td>
@@ -5115,29 +5154,33 @@ const AdminDashboard = ({ setAdminAuth }) => {
                             <span style={{ fontSize: '0.8rem', color: '#74788d' }}>
                               Phone: <strong style={{ color: '#2a3042' }}>{userDetailsData.user.phone}</strong>
                             </span>
-                            {userDetailsData.user.phone && (
-                              <a
-                                href={`https://wa.me/91${String(userDetailsData.user.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${userDetailsData.user.name || 'Member'}, greeting from Bharat Matka Support!`)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  backgroundColor: '#25D366',
-                                  color: '#ffffff',
-                                  fontSize: '0.72rem',
-                                  fontWeight: '700',
-                                  padding: '2px 8px',
-                                  borderRadius: '12px',
-                                  textDecoration: 'none',
-                                  boxShadow: '0 2px 4px rgba(37,211,102,0.25)'
-                                }}
-                                title="Chat on WhatsApp"
-                              >
-                                💬 WhatsApp Chat
-                              </a>
-                            )}
+                            {userDetailsData.user.phone && (() => {
+                              const cleanUPhone = String(userDetailsData.user.phone).replace(/\D/g, '');
+                              const userWa = cleanUPhone.length > 10 ? cleanUPhone : (cleanUPhone.length === 10 ? `91${cleanUPhone}` : cleanUPhone);
+                              return (
+                                <a
+                                  href={`https://wa.me/${userWa}?text=${encodeURIComponent(`Hello ${userDetailsData.user.name || 'Member'}, greeting from Bharat Matka Support!`)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    backgroundColor: '#25D366',
+                                    color: '#ffffff',
+                                    fontSize: '0.72rem',
+                                    fontWeight: '700',
+                                    padding: '2px 8px',
+                                    borderRadius: '12px',
+                                    textDecoration: 'none',
+                                    boxShadow: '0 2px 4px rgba(37,211,102,0.25)'
+                                  }}
+                                  title="Chat on WhatsApp"
+                                >
+                                  💬 WhatsApp Chat
+                                </a>
+                              );
+                            })()}
                             <span style={{ fontSize: '0.8rem', color: '#74788d' }}>
                               | Email: {userDetailsData.user.email || 'N/A'}
                             </span>
@@ -7730,14 +7773,32 @@ const AdminDashboard = ({ setAdminAuth }) => {
                       />
                     </div>
                     <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>WhatsApp Number</label>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>
+                        WhatsApp Number (with Country Code)
+                      </label>
                       <input
                         type="text"
-                        placeholder="Enter Whatsapp Number"
+                        placeholder="e.g. 919876543210 or 447911123456"
                         value={contactData.wp_mobile || ''}
                         onChange={(e) => setContactData({ ...contactData, wp_mobile: e.target.value })}
                         style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
                       />
+                      <small style={{ color: '#74788d', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
+                        Enter complete digits with country code without '+' or spaces. International numbers supported. Whatever value is entered will be used directly.
+                      </small>
+                      {contactData.wp_mobile && (
+                        <div style={{ marginTop: '5px', fontSize: '0.78rem' }}>
+                          <span style={{ color: '#74788d' }}>Active WhatsApp link: </span>
+                          <a
+                            href={`https://wa.me/${String(contactData.wp_mobile).replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}
+                          >
+                            https://wa.me/{String(contactData.wp_mobile).replace(/\D/g, '')}
+                          </a>
+                        </div>
+                      )}
                     </div>
                     <div>
                       <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Landline 1 (Optional)</label>
@@ -8226,16 +8287,17 @@ const AdminDashboard = ({ setAdminAuth }) => {
                     key: 'username',
                     render: (item) => {
                       const rawPhone = item.phone || item.user_phone || item.username || '';
-                      const cleanPhone = String(rawPhone).replace(/\D/g, '').slice(-10);
+                      const cleanPhone = String(rawPhone).replace(/\D/g, '');
+                      const destPhone = cleanPhone.length > 10 ? cleanPhone : (cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone);
                       const depositAmount = item.amount || item.points || '';
                       const utr = item.trans_details || '';
                       const msg = `Hello ${item.user_name || 'Member'}, regarding your Bharat Matka Deposit request of ₹${depositAmount}${utr ? ` (UTR: ${utr})` : ''}:`;
                       return (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span style={{ fontWeight: '500' }}>{rawPhone}</span>
-                          {cleanPhone.length === 10 && (
+                          {destPhone && (
                             <a
-                              href={`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`}
+                              href={`https://wa.me/${destPhone}?text=${encodeURIComponent(msg)}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Chat on WhatsApp"
@@ -8503,16 +8565,17 @@ const AdminDashboard = ({ setAdminAuth }) => {
                           <td style={{ padding: '10px 12px' }}>
                             {(() => {
                               const rawPhone = item.phone || item.user_phone || item.username || '';
-                              const cleanPhone = String(rawPhone).replace(/\D/g, '').slice(-10);
+                              const cleanPhone = String(rawPhone).replace(/\D/g, '');
+                              const destPhone = cleanPhone.length > 10 ? cleanPhone : (cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone);
                               const wAmt = item.request_amount || item.amount || '';
                               const reqNum = item.request_number || item.id || '';
                               const msg = `Hello ${item.user_name || 'Member'}, regarding your Bharat Matka Withdrawal request of ₹${wAmt}${reqNum ? ` (Req #${reqNum})` : ''}:`;
                               return (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                   <span style={{ fontWeight: '500' }}>{rawPhone}</span>
-                                  {cleanPhone.length === 10 && (
+                                  {destPhone && (
                                     <a
-                                      href={`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`}
+                                      href={`https://wa.me/${destPhone}?text=${encodeURIComponent(msg)}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       title="Chat on WhatsApp"
@@ -8985,17 +9048,56 @@ const AdminDashboard = ({ setAdminAuth }) => {
 
                 <form onSubmit={handleDeclareSubmit}>
                   <div style={{ marginBottom: '16px' }}>
-                    <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Select Game *</label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', margin: 0 }}>
+                        Select Game *
+                      </label>
+                      {declaredGamesCount > 0 && (
+                        <label style={{ fontSize: '0.75rem', color: '#74788d', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          <input
+                            type="checkbox"
+                            checked={showDeclaredInDropdown}
+                            onChange={(e) => setShowDeclaredInDropdown(e.target.checked)}
+                            style={{ cursor: 'pointer' }}
+                          />
+                          <span>Show declared markets ({declaredGamesCount} hidden)</span>
+                        </label>
+                      )}
+                    </div>
                     <select
-                      value={declareSelectedGame || (games[0]?.games_name || '')}
+                      value={effectiveDeclareGame}
                       onChange={(e) => setDeclareSelectedGame(e.target.value)}
                       style={{ width: '100%', padding: '10px 14px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem', color: '#495057', outline: 'none' }}
                       required
+                      disabled={availableDeclareGames.length === 0 && !declareSelectedGame}
                     >
-                      {games.map(g => (
-                        <option key={g.id} value={g.games_name}>{g.games_name}</option>
-                      ))}
+                      {availableDeclareGames.length === 0 && !declareSelectedGame ? (
+                        <option value="">-- All results declared for {declareSession.toUpperCase()} ({declareDate}) --</option>
+                      ) : (
+                        availableDeclareGames.map(g => {
+                          const isDecl = isGameDeclaredForSession(g.games_name, declareSession, declareDate);
+                          return (
+                            <option key={g.id} value={g.games_name}>
+                              {g.games_name} {isDecl ? '(Already Declared)' : ''}
+                            </option>
+                          );
+                        })
+                      )}
                     </select>
+                    {availableDeclareGames.length === 0 && !declareSelectedGame && (
+                      <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#059669', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>✓ All markets have results declared for {declareSession.toUpperCase()} session on {declareDate}.</span>
+                        {!showDeclaredInDropdown && (
+                          <button
+                            type="button"
+                            onClick={() => setShowDeclaredInDropdown(true)}
+                            style={{ background: 'none', border: 'none', color: '#556ee6', textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: '0.78rem', fontWeight: '600' }}
+                          >
+                            Show all markets
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
@@ -9004,7 +9106,12 @@ const AdminDashboard = ({ setAdminAuth }) => {
                       <input
                         type="date"
                         value={declareDate}
-                        onChange={(e) => setDeclareDate(e.target.value)}
+                        onChange={(e) => {
+                          const dVal = e.target.value;
+                          setDeclareDate(dVal);
+                          setDeclareSelectedGame('');
+                          fetchDeclaredResults(dVal);
+                        }}
                         style={{ width: '100%', padding: '10px 14px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem', color: '#495057', outline: 'none' }}
                         required
                       />
@@ -9014,7 +9121,10 @@ const AdminDashboard = ({ setAdminAuth }) => {
                       <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Session *</label>
                       <select
                         value={declareSession}
-                        onChange={(e) => setDeclareSession(e.target.value)}
+                        onChange={(e) => {
+                          setDeclareSession(e.target.value);
+                          setDeclareSelectedGame('');
+                        }}
                         style={{ width: '100%', padding: '10px 14px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem', color: '#495057', outline: 'none' }}
                         required
                       >
@@ -9216,24 +9326,26 @@ const AdminDashboard = ({ setAdminAuth }) => {
 
                     <button
                       type="submit"
-                      disabled={declareLoading}
+                      disabled={declareLoading || (availableDeclareGames.length === 0 && !declareSelectedGame)}
                       style={{
                         padding: '12px',
                         fontSize: '0.95rem',
                         fontWeight: '600',
-                        backgroundColor: '#556ee6',
+                        backgroundColor: (availableDeclareGames.length === 0 && !declareSelectedGame) ? '#94a3b8' : '#556ee6',
                         color: '#ffffff',
                         border: 'none',
                         borderRadius: '4px',
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 6px rgba(85, 110, 230, 0.3)',
+                        cursor: (availableDeclareGames.length === 0 && !declareSelectedGame) ? 'not-allowed' : 'pointer',
+                        boxShadow: (availableDeclareGames.length === 0 && !declareSelectedGame) ? 'none' : '0 2px 6px rgba(85, 110, 230, 0.3)',
                         transition: 'background 0.2s ease'
                       }}
                     >
                       {declareLoading
                         ? 'Declaring & Processing Payouts...'
+                        : availableDeclareGames.length === 0 && !declareSelectedGame
+                        ? '✓ ALL RESULTS DECLARED'
                         : (() => {
-                            const curGame = declareSelectedGame || (games[0]?.games_name || '');
+                            const curGame = effectiveDeclareGame || declareSelectedGame || (availableDeclareGames[0]?.games_name || games[0]?.games_name || '');
                             const existing = declaredResultsList.find(
                               r => String(r.game_name).trim().toLowerCase() === String(curGame).trim().toLowerCase() &&
                                    (r.date === declareDate || String(r.date).startsWith(declareDate))
@@ -9321,6 +9433,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
                                   <button
                                     type="button"
                                     onClick={() => {
+                                      setShowDeclaredInDropdown(true);
                                       setDeclareSelectedGame(row.game_name);
                                       setDeclareDate(row.date);
                                       setDeclareSession('open');
@@ -9338,6 +9451,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
                                   <button
                                     type="button"
                                     onClick={() => {
+                                      setShowDeclaredInDropdown(true);
                                       setDeclareSelectedGame(row.game_name);
                                       setDeclareDate(row.date);
                                       setDeclareSession('close');
@@ -11905,7 +12019,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #eff2f7', paddingBottom: '12px' }}>
               <div>
                 <h5 style={{ margin: 0, fontSize: '1.15rem', color: '#343a40', fontWeight: '700' }}>
-                  🏆 Winner Preview - {declareSelectedGame || (games[0]?.games_name || '')} ({declareSession.toUpperCase()})
+                  🏆 Winner Preview - {effectiveDeclareGame || declareSelectedGame || (games[0]?.games_name || '')} ({declareSession.toUpperCase()})
                 </h5>
                 <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#74788d' }}>
                   Date: {declareDate} | Pana: {declareSession === 'open' ? declareOpenPana : declareClosePana} | Digit: {declareSession === 'open' ? declareOpenResult : declareCloseResult}

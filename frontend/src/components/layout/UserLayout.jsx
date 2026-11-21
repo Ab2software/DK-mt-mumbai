@@ -318,7 +318,7 @@ const UserLayout = ({ children, setAuth }) => {
       {/* Floating Direct WhatsApp Connect Button */}
       {location.pathname !== '/support' && (
         <a
-          href={`https://wa.me/${String(wpNumber || '').replace(/\D/g, '').startsWith('91') && String(wpNumber || '').replace(/\D/g, '').length > 10 ? String(wpNumber || '').replace(/\D/g, '') : (String(wpNumber || '').replace(/\D/g, '') ? `91${String(wpNumber || '').replace(/\D/g, '')}` : '919876543210')}?text=${encodeURIComponent('Hello Bharat Matka Support, I need assistance.')}`}
+          href={`https://wa.me/${String(wpNumber || '').replace(/\D/g, '') || '919876543210'}?text=${encodeURIComponent('Hello Bharat Matka Support, I need assistance.')}`}
           target="_blank"
           rel="noopener noreferrer"
           style={{
