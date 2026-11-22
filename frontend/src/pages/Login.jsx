@@ -311,7 +311,7 @@ const Login = ({ setAuth }) => {
             </div>
 
             <a
-              href={`https://wa.me/${(wpNumber || '919876543210').replace(/\D/g, '')}?text=${encodeURIComponent('Hello Bharat Matka Team, I need help recovering my account password for phone: ' + phone)}`}
+              href={`https://wa.me/${(wpNumber || '').replace(/\D/g, '')}?text=${encodeURIComponent('Hello Bharat Matka Team, I need help , my account phone: ' + phone)}`}
               target="_blank"
               rel="noreferrer"
               style={{
