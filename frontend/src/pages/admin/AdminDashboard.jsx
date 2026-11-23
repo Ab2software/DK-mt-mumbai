@@ -492,9 +492,9 @@ const AdminDashboard = ({ setAdminAuth }) => {
   const [previewWinnersData, setPreviewWinnersData] = useState({ totalWinners: 0, totalPayout: 0, winners: [] });
   const [previewLoading, setPreviewLoading] = useState(false);
 
-  // Helper: check if a game's result has already been declared for a session and date
-  const isGameDeclaredForSession = (gameName, session = declareSession, date = declareDate) => {
-    if (!gameName) return false;
+  // Helper: check if a game's result status on declareDate
+  const getGameResultStatus = (gameName, date = declareDate) => {
+    if (!gameName) return { hasOpen: false, hasClose: false, isBothDeclared: false, row: null };
     const target = String(gameName).trim().toLowerCase();
     const row = declaredResultsList.find(r => {
       const gMatch = String(r.game_name || '').trim().toLowerCase() === target;
@@ -503,24 +503,29 @@ const AdminDashboard = ({ setAdminAuth }) => {
       const tDate = String(date || '').trim();
       return rDate === tDate || rDate.startsWith(tDate) || tDate.startsWith(rDate);
     });
-    if (!row) return false;
-    if (session === 'open') {
-      return Boolean(row.open_panna && String(row.open_panna).trim() !== '' && row.open_digit !== null && row.open_digit !== undefined && String(row.open_digit).trim() !== '');
-    } else {
-      return Boolean(row.close_panna && String(row.close_panna).trim() !== '' && row.close_digit !== null && row.close_digit !== undefined && String(row.close_digit).trim() !== '');
-    }
+    if (!row) return { hasOpen: false, hasClose: false, isBothDeclared: false, row: null };
+    const hasOpen = Boolean(row.open_panna && String(row.open_panna).trim() !== '' && row.open_digit !== null && row.open_digit !== undefined && String(row.open_digit).trim() !== '');
+    const hasClose = Boolean(row.close_panna && String(row.close_panna).trim() !== '' && row.close_digit !== null && row.close_digit !== undefined && String(row.close_digit).trim() !== '');
+    return {
+      hasOpen,
+      hasClose,
+      isBothDeclared: hasOpen && hasClose,
+      row
+    };
   };
 
-  const declaredGamesCount = games.filter(g => isGameDeclaredForSession(g.games_name, declareSession, declareDate)).length;
+  // User requirement: Open aur Close DONO ka result dalne ke bad hi dropdown se market name hatna chahiye!
+  const fullyDeclaredGamesCount = games.filter(g => getGameResultStatus(g.games_name, declareDate).isBothDeclared).length;
 
   const availableDeclareGames = games.filter(g => {
     if (showDeclaredInDropdown) return true;
-    // Always keep currently selected game visible so user can see it or edit it
+    // Always keep currently selected game visible so user can see what is being edited or declared
     if (declareSelectedGame && String(g.games_name).trim().toLowerCase() === String(declareSelectedGame).trim().toLowerCase()) {
       return true;
     }
-    // Filter out games whose result has already been declared for this session and date
-    return !isGameDeclaredForSession(g.games_name, declareSession, declareDate);
+    // Only remove market name if BOTH Open and Close results have been declared!
+    const { isBothDeclared } = getGameResultStatus(g.games_name, declareDate);
+    return !isBothDeclared;
   });
 
   const effectiveDeclareGame = declareSelectedGame || (availableDeclareGames[0]?.games_name || '');
@@ -2260,7 +2265,13 @@ const AdminDashboard = ({ setAdminAuth }) => {
         setDeclareOpenResult('');
         setDeclareClosePana('');
         setDeclareCloseResult('');
-        setDeclareSelectedGame('');
+        const prevStatus = getGameResultStatus(targetGame, declareDate);
+        const willBeBothDeclared = (declareSession === 'open' && prevStatus.hasClose) || (declareSession === 'close' && prevStatus.hasOpen);
+        if (willBeBothDeclared) {
+          setDeclareSelectedGame('');
+        } else {
+          setDeclareSelectedGame(targetGame);
+        }
         fetchDeclaredResults(declareDate);
         fetchAdminCoins();
       } else {
@@ -9052,7 +9063,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
                       <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', margin: 0 }}>
                         Select Game *
                       </label>
-                      {declaredGamesCount > 0 && (
+                      {fullyDeclaredGamesCount > 0 && (
                         <label style={{ fontSize: '0.75rem', color: '#74788d', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                           <input
                             type="checkbox"
@@ -9060,7 +9071,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
                             onChange={(e) => setShowDeclaredInDropdown(e.target.checked)}
                             style={{ cursor: 'pointer' }}
                           />
-                          <span>Show declared markets ({declaredGamesCount} hidden)</span>
+                          <span>Show completed markets ({fullyDeclaredGamesCount} hidden)</span>
                         </label>
                       )}
                     </div>
@@ -9072,13 +9083,21 @@ const AdminDashboard = ({ setAdminAuth }) => {
                       disabled={availableDeclareGames.length === 0 && !declareSelectedGame}
                     >
                       {availableDeclareGames.length === 0 && !declareSelectedGame ? (
-                        <option value="">-- All results declared for {declareSession.toUpperCase()} ({declareDate}) --</option>
+                        <option value="">-- All markets have declared both Open & Close results ({declareDate}) --</option>
                       ) : (
                         availableDeclareGames.map(g => {
-                          const isDecl = isGameDeclaredForSession(g.games_name, declareSession, declareDate);
+                          const status = getGameResultStatus(g.games_name, declareDate);
+                          let statusLabel = '';
+                          if (status.isBothDeclared) {
+                            statusLabel = ' ✓ (Both Declared)';
+                          } else if (status.hasOpen) {
+                            statusLabel = ' (Open Declared • Close Pending)';
+                          } else if (status.hasClose) {
+                            statusLabel = ' (Close Declared • Open Pending)';
+                          }
                           return (
                             <option key={g.id} value={g.games_name}>
-                              {g.games_name} {isDecl ? '(Already Declared)' : ''}
+                              {g.games_name}{statusLabel}
                             </option>
                           );
                         })
@@ -9086,7 +9105,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
                     </select>
                     {availableDeclareGames.length === 0 && !declareSelectedGame && (
                       <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#059669', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>✓ All markets have results declared for {declareSession.toUpperCase()} session on {declareDate}.</span>
+                        <span>✓ All {games.length} markets have both Open and Close results declared on {declareDate}.</span>
                         {!showDeclaredInDropdown && (
                           <button
                             type="button"
@@ -9346,13 +9365,8 @@ const AdminDashboard = ({ setAdminAuth }) => {
                         ? '✓ ALL RESULTS DECLARED'
                         : (() => {
                             const curGame = effectiveDeclareGame || declareSelectedGame || (availableDeclareGames[0]?.games_name || games[0]?.games_name || '');
-                            const existing = declaredResultsList.find(
-                              r => String(r.game_name).trim().toLowerCase() === String(curGame).trim().toLowerCase() &&
-                                   (r.date === declareDate || String(r.date).startsWith(declareDate))
-                            );
-                            const alreadyDeclared = declareSession === 'open'
-                              ? Boolean(existing && existing.open_panna && existing.open_digit)
-                              : Boolean(existing && existing.close_panna && existing.close_digit);
+                            const status = getGameResultStatus(curGame, declareDate);
+                            const alreadyDeclared = declareSession === 'open' ? status.hasOpen : status.hasClose;
                             return alreadyDeclared ? '🔄 UPDATE RESULT & REVERT PREVIOUS PAYOUTS' : 'DECLARE GAME RESULT';
                           })()
                       }
