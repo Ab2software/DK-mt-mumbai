@@ -7,5 +7,4 @@ Allow: /
 User-agent: Googlebot-Image
 Allow: /
 
-Sitemap: https://bharatonlinemtka.com/sitemap.xml
-
+Sitemap: https://sara567.com/sitemap.xml
