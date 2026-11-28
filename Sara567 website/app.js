@@ -93,18 +93,18 @@ async function fetchFromApi(endpoint) {
         activeApiBase = candidate;
         return testRes;
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   return fetch(`/api${endpoint}`);
 }
 
-const APK_STORE_FILE = 'apk/Bharat-Matka.apk';
+const APK_STORE_FILE = 'apk/Sara-567.apk';
 const FALLBACK_BACKEND_APK = 'https://backend-mt-dk.onrender.com/api/download-apk';
 
 const APK_CANDIDATES = [
-  'apk/Bharat-Matka.apk',
-  'public/apk/Bharat-Matka.apk',
+  'apk/Sara-567.apk',
+  'public/apk/Sara-567.apk',
   FALLBACK_BACKEND_APK
 ];
 
@@ -207,7 +207,6 @@ function updateDomainBanner() {
 async function loadAllDynamicData() {
   await Promise.allSettled([
     loadAppInfo(),
-    loadWebsiteSliders(),
     loadGameRates(),
     loadLiveMarkets()
   ]);
@@ -266,6 +265,18 @@ function applyBrandingDOM() {
   document.querySelectorAll('.dyn-chat-link').forEach(el => {
     el.setAttribute('href', `${appOrigin}/support`);
   });
+
+  const wpDigits = String(appConfig.wpMobile || appConfig.mobile || '').replace(/\D/g, '') || '919876543210';
+  const wpBtn = document.getElementById('dynWhatsappBtn');
+  if (wpBtn) {
+    wpBtn.setAttribute('href', `https://wa.me/${wpDigits}?text=${encodeURIComponent('Hello Sara 567 Support, I need assistance.')}`);
+  }
+
+  const callDigits = String(appConfig.mobile || appConfig.wpMobile || '').replace(/\D/g, '') || '919876543210';
+  const callBtn = document.getElementById('dynCallBtn');
+  if (callBtn) {
+    callBtn.setAttribute('href', `tel:${callDigits}`);
+  }
 }
 
 // =========================================================================
@@ -615,7 +626,7 @@ const DEFAULT_WEBSITE_SLIDES = [
     title: 'Bharat Ka Sabse Trusted & Safe App',
     subtitle: 'Best Game Win Rates & Instant Withdrawal Support',
     image_url: 'img/slider-banner-2.jpg',
-    redirect_url: 'apk/Bharat-Matka.apk',
+    redirect_url: 'apk/Sara-567.apk',
     status: '1'
   }
 ];
