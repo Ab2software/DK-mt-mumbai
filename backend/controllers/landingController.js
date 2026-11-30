@@ -59,9 +59,10 @@ exports.getLandingInfo = async (req, res) => {
     const [settingsRows] = await db.query('SELECT * FROM admin_settings LIMIT 1');
     const settings = settingsRows.length > 0 ? settingsRows[0] : {};
 
+    try { await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT ''"); } catch (e) {}
     const [contactRows] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
-    const contact = contactRows.find(r => Number(r.id) === 1) || contactRows[0] || {};
-    const saraContactRow = contactRows.find(r => Number(r.id) === 2) || {};
+    const contact = contactRows.find(r => r.app_key === 'bharat_matka') || contactRows.find(r => r.app_key !== 'sara567') || {};
+    const saraContactRow = contactRows.find(r => r.app_key === 'sara567') || {};
 
     let ratesRows = [];
     try {

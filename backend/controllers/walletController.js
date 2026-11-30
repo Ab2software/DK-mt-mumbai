@@ -29,9 +29,10 @@ exports.getWalletInfo = async (req, res) => {
     user.wallet = isNaN(currentWallet) ? 0 : currentWallet;
 
 
+    try { await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT ''"); } catch (e) {}
     const [contacts] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
-    const contact = contacts.find(r => Number(r.id) === 1) || contacts[0] || { mobile: '', wp_mobile: '' };
-    const saraContact = contacts.find(r => Number(r.id) === 2) || {};
+    const contact = contacts.find(r => r.app_key === 'bharat_matka') || contacts.find(r => r.app_key !== 'sara567') || { mobile: '', wp_mobile: '' };
+    const saraContact = contacts.find(r => r.app_key === 'sara567') || {};
 
     const [settings] = await db.query('SELECT * FROM admin_settings LIMIT 1');
     const setting = settings[0] || {};

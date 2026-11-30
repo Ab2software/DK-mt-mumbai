@@ -1473,7 +1473,8 @@ const AdminDashboard = ({ setAdminAuth }) => {
     setContactMsg('');
     setContactError('');
     try {
-      const res = await api.post('/admin/settings/contact/update', { ...contactData, target_app: 'bharat_matka' }, getHeaders());
+      const { id: _id, app_key: _appKey, ...cleanPayload } = contactData || {};
+      const res = await api.post('/admin/settings/contact/update', { ...cleanPayload, target_app: 'bharat_matka' }, getHeaders());
       if (res.data.success === '1') {
         setContactMsg('Bharat Matka Contact Details Updated Successfully!');
         fetchSettings();
@@ -1494,7 +1495,8 @@ const AdminDashboard = ({ setAdminAuth }) => {
     setSaraContactMsg('');
     setSaraContactError('');
     try {
-      const res = await api.post('/admin/settings/contact/update', { ...saraContactData, target_app: 'sara567' }, getHeaders());
+      const { id: _id, app_key: _appKey, ...cleanPayload } = saraContactData || {};
+      const res = await api.post('/admin/settings/contact/update', { ...cleanPayload, target_app: 'sara567' }, getHeaders());
       if (res.data.success === '1') {
         setSaraContactMsg('Sara 567 Contact Details Updated Successfully!');
         fetchSettings();

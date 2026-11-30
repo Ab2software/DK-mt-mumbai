@@ -1586,9 +1586,16 @@ exports.getSettings = async (req, res) => {
       const s = String(settings.mpin_status).trim().toLowerCase();
       settings.mpin_status = (s === '0' || s === 'inactive' || s === 'false' || s === 'off') ? '0' : '1';
     }
+    try { await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT ''"); } catch (e) {}
     const [contactRows] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
-    const contact = contactRows.find(r => Number(r.id) === 1) || contactRows[0] || {};
-    const sara_contact = contactRows.find(r => Number(r.id) === 2) || {};
+    let contact = contactRows.find(r => r.app_key === 'bharat_matka');
+    if (!contact) {
+      contact = contactRows.find(r => !r.app_key || r.app_key === '') || contactRows.find(r => r.app_key !== 'sara567') || {};
+      if (contact.id) {
+        try { await db.query("UPDATE contact_detail SET app_key = 'bharat_matka' WHERE id = ?", [contact.id]); } catch (e) {}
+      }
+    }
+    const sara_contact = contactRows.find(r => r.app_key === 'sara567') || {};
     const [daysRows] = await db.query("SELECT name FROM withdraw_limit_days WHERE role = 'Days' AND status = 1");
     const withdraw_days = daysRows.map(r => r.name);
     return res.json({ success: '1', settings: settings || {}, contact: contact || {}, sara_contact: sara_contact || {}, withdraw_days });
@@ -1857,16 +1864,26 @@ exports.updateContact = async (req, res) => {
     try {
       await db.query("ALTER TABLE contact_detail ADD COLUMN wp_mobile_sara VARCHAR(100) DEFAULT ''");
     } catch (addErr) { }
+    try {
+      await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT 'bharat_matka'");
+    } catch (addAppKeyErr) { }
 
     const isSara = String(target_app || '').toLowerCase() === 'sara567';
-    const targetId = isSara ? 2 : 1;
+    const targetApp = isSara ? 'sara567' : 'bharat_matka';
     const cleanWp = String(wp_mobile || '').trim();
     const cleanMobile = String(mobile || '').trim();
 
-    const [existing] = await db.query('SELECT id FROM contact_detail WHERE id = ? LIMIT 1', [targetId]);
+    // Ensure legacy rows have explicit app_key before querying
+    try {
+      await db.query("UPDATE contact_detail SET app_key = 'bharat_matka' WHERE (app_key IS NULL OR app_key = '') AND id = 1");
+      await db.query("UPDATE contact_detail SET app_key = 'sara567' WHERE (app_key IS NULL OR app_key = '') AND id = 2");
+    } catch (e) {}
+
+    const [existing] = await db.query('SELECT id FROM contact_detail WHERE app_key = ? LIMIT 1', [targetApp]);
     if (existing && existing.length > 0) {
       await db.query(
         `UPDATE contact_detail SET 
+          app_key = ?,
           mobile = ?, 
           alt_mobile = ?,
           wp_mobile = ?, 
@@ -1881,6 +1898,7 @@ exports.updateContact = async (req, res) => {
           address = ?
          WHERE id = ?`,
         [
+          targetApp,
           cleanMobile,
           alt_mobile || '',
           cleanWp,
@@ -1893,15 +1911,15 @@ exports.updateContact = async (req, res) => {
           youtube || '',
           instagram || '',
           address || '',
-          targetId
+          existing[0].id
         ]
       );
     } else {
       await db.query(
-        `INSERT INTO contact_detail (id, mobile, alt_mobile, wp_mobile, wp_mobile_sara, landline, alt_landline, email, alt_email, facebook, twitter, youtube, instagram, address)
+        `INSERT INTO contact_detail (app_key, mobile, alt_mobile, wp_mobile, wp_mobile_sara, landline, alt_landline, email, alt_email, facebook, twitter, youtube, instagram, address)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          targetId,
+          targetApp,
           cleanMobile,
           alt_mobile || '',
           cleanWp,
@@ -1919,14 +1937,14 @@ exports.updateContact = async (req, res) => {
       );
     }
 
-    // Keep wp_mobile_sara in row 1 synced for legacy readers
+    // Keep wp_mobile_sara in Bharat Matka row synced for legacy readers (only wp_mobile_sara column)
     if (isSara) {
       try {
-        await db.query('UPDATE contact_detail SET wp_mobile_sara = ? WHERE id = 1', [cleanWp]);
+        await db.query("UPDATE contact_detail SET wp_mobile_sara = ? WHERE app_key = 'bharat_matka'", [cleanWp]);
       } catch (e) {}
     } else if (wp_mobile_sara !== undefined) {
       try {
-        await db.query('UPDATE contact_detail SET wp_mobile_sara = ? WHERE id = 1', [String(wp_mobile_sara || '').trim()]);
+        await db.query("UPDATE contact_detail SET wp_mobile_sara = ? WHERE app_key = 'bharat_matka'", [String(wp_mobile_sara || '').trim()]);
       } catch (e) {}
     }
 

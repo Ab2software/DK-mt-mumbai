@@ -94,13 +94,14 @@ router.get('/app-info', async (req, res) => {
     const [settings] = await db.query('SELECT app_link, upi_name, mpin_status, slider_status, referral_status, auto_active_status, alert_message, privacy_policy_url, data_deletion_url FROM admin_settings LIMIT 1');
     const [admins] = await db.query('SELECT name FROM admin WHERE id = 1');
     try { await db.query("ALTER TABLE contact_detail ADD COLUMN wp_mobile_sara VARCHAR(100) DEFAULT ''"); } catch (e) {}
-    const [contacts] = await db.query('SELECT id, mobile, wp_mobile, wp_mobile_sara, email FROM contact_detail ORDER BY id ASC');
+    try { await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT ''"); } catch (e) {}
+    const [contacts] = await db.query('SELECT id, app_key, mobile, wp_mobile, wp_mobile_sara, email FROM contact_detail ORDER BY id ASC');
     const appName = 'Bharat Matka';
 
-    const contactInfo = contacts.find(r => Number(r.id) === 1) || contacts[0] || {};
-    const saraRow = contacts.find(r => Number(r.id) === 2) || {};
+    const contactInfo = contacts.find(r => r.app_key === 'bharat_matka') || contacts.find(r => r.app_key !== 'sara567') || {};
+    const saraRow = contacts.find(r => r.app_key === 'sara567') || {};
     const wpNum = contactInfo.wp_mobile || contactInfo.mobile || '';
-    const wpNumSara = saraRow.wp_mobile || contactInfo.wp_mobile_sara || saraRow.mobile || wpNum;
+    const wpNumSara = saraRow.wp_mobile || saraRow.mobile || wpNum;
     const saraContactObj = {
       mobile: saraRow.mobile || contactInfo.mobile || '',
       wp_mobile: wpNumSara,

@@ -2,8 +2,8 @@ services:
   # Option A: If deployed as a Render Static Site
   - type: static
     name: user-and-admin-frontend
-    buildCommand: cd frontend && npm install && npm run build
-    staticPublishPath: ./frontend/dist
+    buildCommand: cd BharatMatkaWeb && npm install && npm run build
+    staticPublishPath: ./BharatMatkaWeb/dist
     routes:
       - type: rewrite
         source: /*
@@ -14,7 +14,7 @@ services:
     name: user-and-admin
     env: node
     plan: free
-    buildCommand: npm install && cd frontend && npm install && npm run build && cd ../backend && npm install
+    buildCommand: npm install && cd BharatMatkaWeb && npm install && npm run build && cd ../backend && npm install
     startCommand: cd backend && node server.js
 
   # Option C: If deployed as a dedicated Result API Web Service

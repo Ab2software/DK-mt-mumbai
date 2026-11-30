@@ -32,6 +32,7 @@ const PwaInstallPrompt = () => {
       window.__deferredPwaPrompt = null;
       setDeferredPrompt(null);
       setIsStandalone(true);
+      sessionStorage.removeItem('pwa_force_install');
     };
 
     window.addEventListener('pwa_prompt_ready', handleReady);
@@ -40,10 +41,12 @@ const PwaInstallPrompt = () => {
 
     // If user came from landing page ?install=1, show prompt prominently
     const params = new URLSearchParams(window.location.search);
-    if (params.get('install') === '1' || params.get('install') === 'ios') {
+    const installParam = params.get('install') || sessionStorage.getItem('pwa_force_install');
+    if (installParam === '1' || installParam === 'ios') {
+      sessionStorage.setItem('pwa_force_install', installParam);
       setDismissed(false);
       sessionStorage.removeItem('pwa_banner_dismissed');
-      if (params.get('install') === 'ios' || (!window.__deferredPwaPrompt && iosDevice)) {
+      if (installParam === 'ios' || (!window.__deferredPwaPrompt && iosDevice)) {
         setShowManualGuide(true);
       }
     } else if (sessionStorage.getItem('pwa_banner_dismissed') === '1') {
@@ -63,7 +66,8 @@ const PwaInstallPrompt = () => {
   if (window.location.pathname.startsWith('/admin')) return null;
 
   const params = new URLSearchParams(window.location.search);
-  const forcedInstall = params.get('install') === '1' || params.get('install') === 'ios';
+  const installParam = params.get('install') || sessionStorage.getItem('pwa_force_install');
+  const forcedInstall = installParam === '1' || installParam === 'ios';
 
   // Show banner if native prompt is ready, or on iOS, or when opened via ?install=1
   if (!deferredPrompt && !isIos && !forcedInstall) return null;
@@ -77,6 +81,7 @@ const PwaInstallPrompt = () => {
         window.__deferredPwaPrompt = null;
         setDeferredPrompt(null);
         setIsStandalone(true);
+        sessionStorage.removeItem('pwa_force_install');
       }
       return;
     }
@@ -87,6 +92,7 @@ const PwaInstallPrompt = () => {
     setDismissed(true);
     setShowManualGuide(false);
     sessionStorage.setItem('pwa_banner_dismissed', '1');
+    sessionStorage.removeItem('pwa_force_install');
   };
 
   return (
