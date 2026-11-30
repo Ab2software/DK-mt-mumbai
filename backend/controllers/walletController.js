@@ -29,8 +29,9 @@ exports.getWalletInfo = async (req, res) => {
     user.wallet = isNaN(currentWallet) ? 0 : currentWallet;
 
 
-    const [contacts] = await db.query('SELECT * FROM contact_detail LIMIT 1');
-    const contact = contacts[0] || { mobile: '', wp_mobile: '' };
+    const [contacts] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
+    const contact = contacts.find(r => Number(r.id) === 1) || contacts[0] || { mobile: '', wp_mobile: '' };
+    const saraContact = contacts.find(r => Number(r.id) === 2) || {};
 
     const [settings] = await db.query('SELECT * FROM admin_settings LIMIT 1');
     const setting = settings[0] || {};
@@ -62,7 +63,8 @@ exports.getWalletInfo = async (req, res) => {
       start_time: '01:00',
       admin_mobile: contact.mobile,
       admin_wp: contact.wp_mobile,
-      admin_wp_sara: contact.wp_mobile_sara || contact.wp_mobile || '',
+      admin_mobile_sara: saraContact.mobile || contact.mobile || '',
+      admin_wp_sara: saraContact.wp_mobile || contact.wp_mobile_sara || contact.wp_mobile || '',
       upi_name: setting.upi_name || 'Bharat Matka',
       upi_payment_id: setting.upi_payment_id || setting.payment_upi_id || '',
       payment_upi_id: setting.upi_payment_id || setting.payment_upi_id || '',

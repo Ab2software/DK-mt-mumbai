@@ -128,8 +128,7 @@ function getFrontendAppOrigin() {
   if (typeof window === 'undefined') return 'https://bharat-matka.onrender.com';
   const host = window.location.hostname || '';
   if (host === 'localhost' || host === '127.0.0.1') return 'http://localhost:5173';
-  if (host.includes('bharat-matka-website')) return 'https://bharat-matka.onrender.com';
-  return window.location.origin;
+  return 'https://bharat-matka.onrender.com';
 }
 
 async function resolveWorkingApkUrl() {
@@ -175,14 +174,6 @@ function applyDownloadLinksToDOM() {
 
 async function triggerApkDownload(e) {
   if (e) e.preventDefault();
-  if (deferredPwaPrompt) {
-    deferredPwaPrompt.prompt();
-    try {
-      await deferredPwaPrompt.userChoice;
-    } catch (_) {}
-    deferredPwaPrompt = null;
-    return;
-  }
   window.location.href = `${getFrontendAppOrigin()}/?install=1`;
 }
 window.triggerApkDownload = triggerApkDownload;

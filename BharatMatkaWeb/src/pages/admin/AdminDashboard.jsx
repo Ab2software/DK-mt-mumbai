@@ -422,6 +422,11 @@ const AdminDashboard = ({ setAdminAuth }) => {
   const [contactMsg, setContactMsg] = useState('');
   const [contactError, setContactError] = useState('');
 
+  const [saraContactData, setSaraContactData] = useState({});
+  const [saraContactLoading, setSaraContactLoading] = useState(false);
+  const [saraContactMsg, setSaraContactMsg] = useState('');
+  const [saraContactError, setSaraContactError] = useState('');
+
   const [howToPlayContent, setHowToPlayContent] = useState('');
   const [howToPlayLoading, setHowToPlayLoading] = useState(false);
   const [howToPlayMsg, setHowToPlayMsg] = useState('');
@@ -1237,6 +1242,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
       if (res.data.success === '1') {
         setSettingsData(res.data.settings || {});
         setContactData(res.data.contact || {});
+        setSaraContactData(res.data.sara_contact || {});
         setWithdrawDays(res.data.withdraw_days || []);
         setHowToPlayContent(res.data.settings?.how_to_play || '');
       }
@@ -1467,9 +1473,9 @@ const AdminDashboard = ({ setAdminAuth }) => {
     setContactMsg('');
     setContactError('');
     try {
-      const res = await api.post('/admin/settings/contact/update', contactData, getHeaders());
+      const res = await api.post('/admin/settings/contact/update', { ...contactData, target_app: 'bharat_matka' }, getHeaders());
       if (res.data.success === '1') {
-        setContactMsg('Contact Details Updated Successfully!');
+        setContactMsg('Bharat Matka Contact Details Updated Successfully!');
         fetchSettings();
       } else {
         setContactError(res.data.msg || 'Failed to update contact details');
@@ -1479,6 +1485,27 @@ const AdminDashboard = ({ setAdminAuth }) => {
       setContactError('Error updating contact details');
     } finally {
       setContactLoading(false);
+    }
+  };
+
+  const handleSaveSaraContactDetails = async (e) => {
+    e.preventDefault();
+    setSaraContactLoading(true);
+    setSaraContactMsg('');
+    setSaraContactError('');
+    try {
+      const res = await api.post('/admin/settings/contact/update', { ...saraContactData, target_app: 'sara567' }, getHeaders());
+      if (res.data.success === '1') {
+        setSaraContactMsg('Sara 567 Contact Details Updated Successfully!');
+        fetchSettings();
+      } else {
+        setSaraContactError(res.data.msg || 'Failed to update Sara 567 contact details');
+      }
+    } catch (err) {
+      console.error(err);
+      setSaraContactError('Error updating Sara 567 contact details');
+    } finally {
+      setSaraContactLoading(false);
     }
   };
 
@@ -7765,182 +7792,270 @@ const AdminDashboard = ({ setAdminAuth }) => {
             </div>
           )}
 
-          {/* VIEW: SETTINGS - CONTACT SETTINGS (PHP contact-settings.php parity) */}
+          {/* VIEW: SETTINGS - CONTACT SETTINGS (2 WINDOWS: BHARAT MATKA & SARA 567) */}
           {activeTab === 'contact_settings' && (
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <h4 style={{ margin: 0, fontSize: '1.15rem', color: '#495057', textTransform: 'uppercase', fontWeight: '700' }}>
-                  Contact Settings
+                  Contact Settings (Bharat Matka &amp; Sara 567)
                 </h4>
                 <div style={{ fontSize: '0.8rem', color: '#74788d' }}>
                   Settings / <span style={{ color: '#556ee6' }}>Contact Settings</span>
                 </div>
               </div>
 
-              {contactMsg && (
-                <div style={{ backgroundColor: '#def7ec', color: '#03543f', border: '1px solid #bcf0da', padding: '10px 16px', borderRadius: '4px', fontSize: '0.85rem', marginBottom: '18px' }}>
-                  ✓ {contactMsg}
-                </div>
-              )}
-              {contactError && (
-                <div style={{ backgroundColor: '#fde8e8', color: '#e53e3e', border: '1px solid #f8b4b4', padding: '10px 16px', borderRadius: '4px', fontSize: '0.85rem', marginBottom: '18px' }}>
-                  ⚠️ {contactError}
-                </div>
-              )}
-
-              <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', padding: '28px', border: '1px solid #eff2f7', boxShadow: '0 0.75rem 1.5rem rgba(18,38,63,.03)', maxWidth: '900px' }}>
-                <h5 style={{ margin: '0 0 18px 0', fontSize: '1.05rem', color: '#495057', fontWeight: '600' }}>
-                  Contact Settings
-                </h5>
-                <form onSubmit={handleSaveContactDetails}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Mobile Number</label>
-                      <input
-                        type="text"
-                        placeholder="eg. 9876543210"
-                        value={contactData.mobile || ''}
-                        onChange={(e) => setContactData({ ...contactData, mobile: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>
-                        WhatsApp Number 1 — Bharat Matka (with Country Code)
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 919876543210 or 447911123456"
-                        value={contactData.wp_mobile || ''}
-                        onChange={(e) => setContactData({ ...contactData, wp_mobile: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                      <small style={{ color: '#74788d', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
-                        Used on Bharat Matka App &amp; Website. Enter complete digits with country code (no extra 91 added).
-                      </small>
-                      {contactData.wp_mobile && (
-                        <div style={{ marginTop: '5px', fontSize: '0.78rem' }}>
-                          <span style={{ color: '#74788d' }}>Bharat Matka link: </span>
-                          <a
-                            href={`https://wa.me/${String(contactData.wp_mobile).replace(/\D/g, '')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}
-                          >
-                            https://wa.me/{String(contactData.wp_mobile).replace(/\D/g, '')}
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>
-                        WhatsApp Number 2 — Sara 567 (with Country Code)
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 919876543210 or 447911123456"
-                        value={contactData.wp_mobile_sara || ''}
-                        onChange={(e) => setContactData({ ...contactData, wp_mobile_sara: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                      <small style={{ color: '#74788d', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
-                        Used on Sara 567 App &amp; Website. Enter complete digits with country code (no extra 91 added).
-                      </small>
-                      {contactData.wp_mobile_sara && (
-                        <div style={{ marginTop: '5px', fontSize: '0.78rem' }}>
-                          <span style={{ color: '#74788d' }}>Sara 567 link: </span>
-                          <a
-                            href={`https://wa.me/${String(contactData.wp_mobile_sara).replace(/\D/g, '')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}
-                          >
-                            https://wa.me/{String(contactData.wp_mobile_sara).replace(/\D/g, '')}
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Landline 1 (Optional)</label>
-                      <input
-                        type="text"
-                        placeholder="eg. 0141-9999999"
-                        value={contactData.landline || ''}
-                        onChange={(e) => setContactData({ ...contactData, landline: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Landline 2 (Optional)</label>
-                      <input
-                        type="text"
-                        placeholder="Enter Landline Number (Optional)"
-                        value={contactData.alt_landline || ''}
-                        onChange={(e) => setContactData({ ...contactData, alt_landline: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 1</label>
-                      <input
-                        type="email"
-                        placeholder="Enter Email Id"
-                        value={contactData.email || ''}
-                        onChange={(e) => setContactData({ ...contactData, email: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 2 (Optional)</label>
-                      <input
-                        type="email"
-                        placeholder="Enter Email Id (Optional)"
-                        value={contactData.alt_email || ''}
-                        onChange={(e) => setContactData({ ...contactData, alt_email: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Facebook (Optional)</label>
-                      <input
-                        type="text"
-                        placeholder="Enter Facebook Link"
-                        value={contactData.facebook || ''}
-                        onChange={(e) => setContactData({ ...contactData, facebook: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Twitter (Optional)</label>
-                      <input
-                        type="text"
-                        placeholder="Enter Twitter Link"
-                        value={contactData.twitter || ''}
-                        onChange={(e) => setContactData({ ...contactData, twitter: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                      />
-                    </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px', alignItems: 'start' }}>
+                {/* WINDOW 1: BHARAT MATKA CONTACT DETAILS */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', padding: '24px', border: '1px solid #dbeafe', borderTop: '4px solid #043490', boxShadow: '0 0.75rem 1.5rem rgba(18,38,63,.04)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #eff2f7' }}>
+                    <h5 style={{ margin: 0, fontSize: '1.05rem', color: '#043490', fontWeight: '700' }}>
+                      Bharat Matka — Contact Details
+                    </h5>
+                    <span style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', fontSize: '0.72rem', fontWeight: '700', padding: '3px 10px', borderRadius: '12px', border: '1px solid #bfdbfe' }}>
+                      App 1
+                    </span>
                   </div>
 
-                  <div style={{ marginBottom: '20px' }}>
-                    <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Address</label>
-                    <textarea
-                      rows="3"
-                      placeholder="Enter Address"
-                      value={contactData.address || ''}
-                      onChange={(e) => setContactData({ ...contactData, address: e.target.value })}
-                      style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
-                    />
+                  {contactMsg && (
+                    <div style={{ backgroundColor: '#def7ec', color: '#03543f', border: '1px solid #bcf0da', padding: '10px 14px', borderRadius: '6px', fontSize: '0.84rem', marginBottom: '14px' }}>
+                      ✓ {contactMsg}
+                    </div>
+                  )}
+                  {contactError && (
+                    <div style={{ backgroundColor: '#fde8e8', color: '#e53e3e', border: '1px solid #f8b4b4', padding: '10px 14px', borderRadius: '6px', fontSize: '0.84rem', marginBottom: '14px' }}>
+                      ⚠️ {contactError}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSaveContactDetails}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Mobile Number</label>
+                        <input
+                          type="text"
+                          placeholder="eg. 9876543210"
+                          value={contactData.mobile || ''}
+                          onChange={(e) => setContactData({ ...contactData, mobile: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>
+                          WhatsApp Number (with Country Code)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 919876543210 or 447911123456"
+                          value={contactData.wp_mobile || ''}
+                          onChange={(e) => setContactData({ ...contactData, wp_mobile: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                        {contactData.wp_mobile && (
+                          <div style={{ marginTop: '4px', fontSize: '0.76rem' }}>
+                            <a href={`https://wa.me/${String(contactData.wp_mobile).replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}>
+                              https://wa.me/{String(contactData.wp_mobile).replace(/\D/g, '')}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Landline 1 (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="eg. 0141-9999999"
+                          value={contactData.landline || ''}
+                          onChange={(e) => setContactData({ ...contactData, landline: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 1</label>
+                        <input
+                          type="email"
+                          placeholder="Enter Email Id"
+                          value={contactData.email || ''}
+                          onChange={(e) => setContactData({ ...contactData, email: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 2 (Optional)</label>
+                        <input
+                          type="email"
+                          placeholder="Enter Email Id (Optional)"
+                          value={contactData.alt_email || ''}
+                          onChange={(e) => setContactData({ ...contactData, alt_email: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Facebook (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Enter Facebook Link"
+                          value={contactData.facebook || ''}
+                          onChange={(e) => setContactData({ ...contactData, facebook: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Twitter (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Enter Twitter Link"
+                          value={contactData.twitter || ''}
+                          onChange={(e) => setContactData({ ...contactData, twitter: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '16px' }}>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Address</label>
+                      <textarea
+                        rows="2"
+                        placeholder="Enter Address"
+                        value={contactData.address || ''}
+                        onChange={(e) => setContactData({ ...contactData, address: e.target.value })}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={contactLoading}
+                      style={{ backgroundColor: '#043490', color: '#ffffff', border: 'none', borderRadius: '6px', padding: '10px 24px', fontSize: '0.88rem', fontWeight: '700', cursor: 'pointer' }}
+                    >
+                      {contactLoading ? 'Saving...' : 'Save Bharat Matka Contact'}
+                    </button>
+                  </form>
+                </div>
+
+                {/* WINDOW 2: SARA 567 CONTACT DETAILS */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', padding: '24px', border: '1px solid #fecaca', borderTop: '4px solid #E60000', boxShadow: '0 0.75rem 1.5rem rgba(230,0,0,.04)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #eff2f7' }}>
+                    <h5 style={{ margin: 0, fontSize: '1.05rem', color: '#E60000', fontWeight: '700' }}>
+                      Sara 567 — Contact Details
+                    </h5>
+                    <span style={{ backgroundColor: '#fef2f2', color: '#dc2626', fontSize: '0.72rem', fontWeight: '700', padding: '3px 10px', borderRadius: '12px', border: '1px solid #fecaca' }}>
+                      App 2
+                    </span>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={contactLoading}
-                    style={{ backgroundColor: '#556ee6', color: '#ffffff', border: 'none', borderRadius: '4px', padding: '10px 28px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}
-                  >
-                    {contactLoading ? 'Saving...' : 'Submit'}
-                  </button>
-                </form>
+                  {saraContactMsg && (
+                    <div style={{ backgroundColor: '#def7ec', color: '#03543f', border: '1px solid #bcf0da', padding: '10px 14px', borderRadius: '6px', fontSize: '0.84rem', marginBottom: '14px' }}>
+                      ✓ {saraContactMsg}
+                    </div>
+                  )}
+                  {saraContactError && (
+                    <div style={{ backgroundColor: '#fde8e8', color: '#e53e3e', border: '1px solid #f8b4b4', padding: '10px 14px', borderRadius: '6px', fontSize: '0.84rem', marginBottom: '14px' }}>
+                      ⚠️ {saraContactError}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSaveSaraContactDetails}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Mobile Number</label>
+                        <input
+                          type="text"
+                          placeholder="eg. 9876543210"
+                          value={saraContactData.mobile || ''}
+                          onChange={(e) => setSaraContactData({ ...saraContactData, mobile: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>
+                          WhatsApp Number (with Country Code)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 919876543210 or 447911123456"
+                          value={saraContactData.wp_mobile || ''}
+                          onChange={(e) => setSaraContactData({ ...saraContactData, wp_mobile: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                        {saraContactData.wp_mobile && (
+                          <div style={{ marginTop: '4px', fontSize: '0.76rem' }}>
+                            <a href={`https://wa.me/${String(saraContactData.wp_mobile).replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}>
+                              https://wa.me/{String(saraContactData.wp_mobile).replace(/\D/g, '')}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Landline 1 (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="eg. 0141-9999999"
+                          value={saraContactData.landline || ''}
+                          onChange={(e) => setSaraContactData({ ...saraContactData, landline: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 1</label>
+                        <input
+                          type="email"
+                          placeholder="Enter Email Id"
+                          value={saraContactData.email || ''}
+                          onChange={(e) => setSaraContactData({ ...saraContactData, email: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 2 (Optional)</label>
+                        <input
+                          type="email"
+                          placeholder="Enter Email Id (Optional)"
+                          value={saraContactData.alt_email || ''}
+                          onChange={(e) => setSaraContactData({ ...saraContactData, alt_email: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Facebook (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Enter Facebook Link"
+                          value={saraContactData.facebook || ''}
+                          onChange={(e) => setSaraContactData({ ...saraContactData, facebook: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Twitter (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Enter Twitter Link"
+                          value={saraContactData.twitter || ''}
+                          onChange={(e) => setSaraContactData({ ...saraContactData, twitter: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '16px' }}>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Address</label>
+                      <textarea
+                        rows="2"
+                        placeholder="Enter Address"
+                        value={saraContactData.address || ''}
+                        onChange={(e) => setSaraContactData({ ...saraContactData, address: e.target.value })}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={saraContactLoading}
+                      style={{ backgroundColor: '#E60000', color: '#ffffff', border: 'none', borderRadius: '6px', padding: '10px 24px', fontSize: '0.88rem', fontWeight: '700', cursor: 'pointer' }}
+                    >
+                      {saraContactLoading ? 'Saving...' : 'Save Sara 567 Contact'}
+                    </button>
+                  </form>
+                </div>
               </div>
             </div>
           )}

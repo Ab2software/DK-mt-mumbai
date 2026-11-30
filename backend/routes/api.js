@@ -94,12 +94,18 @@ router.get('/app-info', async (req, res) => {
     const [settings] = await db.query('SELECT app_link, upi_name, mpin_status, slider_status, referral_status, auto_active_status, alert_message, privacy_policy_url, data_deletion_url FROM admin_settings LIMIT 1');
     const [admins] = await db.query('SELECT name FROM admin WHERE id = 1');
     try { await db.query("ALTER TABLE contact_detail ADD COLUMN wp_mobile_sara VARCHAR(100) DEFAULT ''"); } catch (e) {}
-    const [contacts] = await db.query('SELECT mobile, wp_mobile, wp_mobile_sara, email FROM contact_detail LIMIT 1');
+    const [contacts] = await db.query('SELECT id, mobile, wp_mobile, wp_mobile_sara, email FROM contact_detail ORDER BY id ASC');
     const appName = 'Bharat Matka';
 
-    const contactInfo = contacts.length > 0 ? contacts[0] : {};
+    const contactInfo = contacts.find(r => Number(r.id) === 1) || contacts[0] || {};
+    const saraRow = contacts.find(r => Number(r.id) === 2) || {};
     const wpNum = contactInfo.wp_mobile || contactInfo.mobile || '';
-    const wpNumSara = contactInfo.wp_mobile_sara || wpNum;
+    const wpNumSara = saraRow.wp_mobile || contactInfo.wp_mobile_sara || saraRow.mobile || wpNum;
+    const saraContactObj = {
+      mobile: saraRow.mobile || contactInfo.mobile || '',
+      wp_mobile: wpNumSara,
+      email: saraRow.email || contactInfo.email || 'support@saraquiz.com'
+    };
     
     let mpinStatus = '1';
     if (settings.length > 0 && settings[0].mpin_status !== undefined && settings[0].mpin_status !== null) {
@@ -132,6 +138,7 @@ router.get('/app-info', async (req, res) => {
         mobile: contactInfo.mobile || '',
         wp_mobile: wpNum,
         wp_mobile_sara: wpNumSara,
+        sara_contact: saraContactObj,
         email: contactInfo.email || 'support@saraquiz.com',
         mpin_status: mpinStatus,
         slider_status: sliderStatus,

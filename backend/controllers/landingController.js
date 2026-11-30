@@ -59,8 +59,9 @@ exports.getLandingInfo = async (req, res) => {
     const [settingsRows] = await db.query('SELECT * FROM admin_settings LIMIT 1');
     const settings = settingsRows.length > 0 ? settingsRows[0] : {};
 
-    const [contactRows] = await db.query('SELECT * FROM contact_detail LIMIT 1');
-    const contact = contactRows.length > 0 ? contactRows[0] : {};
+    const [contactRows] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
+    const contact = contactRows.find(r => Number(r.id) === 1) || contactRows[0] || {};
+    const saraContactRow = contactRows.find(r => Number(r.id) === 2) || {};
 
     let ratesRows = [];
     try {
@@ -103,7 +104,12 @@ exports.getLandingInfo = async (req, res) => {
     const howToPlay = settings.how_to_play || '#';
     const mobile = contact.mobile || '';
     const wpMobile = contact.wp_mobile || contact.mobile || '';
-    const wpMobileSara = contact.wp_mobile_sara || wpMobile;
+    const wpMobileSara = saraContactRow.wp_mobile || contact.wp_mobile_sara || wpMobile;
+    const saraContact = {
+      mobile: saraContactRow.mobile || mobile,
+      wp_mobile: wpMobileSara,
+      email: saraContactRow.email || contact.email || 'support@saraquiz.com'
+    };
     const privacyPolicyUrl = settings.privacy_policy_url || '/privacy-policy';
     const dataDeletionUrl = settings.data_deletion_url || '/data-deletion';
 
@@ -117,6 +123,7 @@ exports.getLandingInfo = async (req, res) => {
         mobile: mobile,
         wp_mobile: wpMobile,
         wp_mobile_sara: wpMobileSara,
+        sara_contact: saraContact,
         email: contact.email || 'support@saraquiz.com',
         privacy_policy_url: privacyPolicyUrl,
         data_deletion_url: dataDeletionUrl,

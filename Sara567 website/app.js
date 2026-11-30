@@ -125,11 +125,10 @@ let currentFilter = 'all';
 let searchQuery = '';
 
 function getFrontendAppOrigin() {
-  if (typeof window === 'undefined') return 'https://bharat-matka.onrender.com';
+  if (typeof window === 'undefined') return 'https://app-sara567.onrender.com';
   const host = window.location.hostname || '';
   if (host === 'localhost' || host === '127.0.0.1') return 'http://localhost:5173';
-  if (host.includes('bharat-matka-website')) return 'https://bharat-matka.onrender.com';
-  return window.location.origin;
+  return 'https://app-sara567.onrender.com';
 }
 
 async function resolveWorkingApkUrl() {
@@ -175,14 +174,6 @@ function applyDownloadLinksToDOM() {
 
 async function triggerApkDownload(e) {
   if (e) e.preventDefault();
-  if (deferredPwaPrompt) {
-    deferredPwaPrompt.prompt();
-    try {
-      await deferredPwaPrompt.userChoice;
-    } catch (_) {}
-    deferredPwaPrompt = null;
-    return;
-  }
   window.location.href = `${getFrontendAppOrigin()}/?install=1`;
 }
 window.triggerApkDownload = triggerApkDownload;
@@ -231,8 +222,9 @@ async function loadAppInfo() {
     if (data && data.success === '1' && data.data) {
       const d = data.data;
       appConfig.appName = d.app_name || 'Sara 567';
-      if (d.mobile) appConfig.mobile = d.mobile;
-      if (d.wp_mobile_sara || d.wp_mobile) appConfig.wpMobile = d.wp_mobile_sara || d.wp_mobile;
+      const sara = d.sara_contact || {};
+      if (sara.mobile || d.mobile) appConfig.mobile = sara.mobile || d.mobile;
+      if (sara.wp_mobile || d.wp_mobile_sara || d.wp_mobile) appConfig.wpMobile = sara.wp_mobile || d.wp_mobile_sara || d.wp_mobile;
       if (d.privacy_policy_url) appConfig.privacyPolicyUrl = d.privacy_policy_url;
       if (d.data_deletion_url) appConfig.dataDeletionUrl = d.data_deletion_url;
 

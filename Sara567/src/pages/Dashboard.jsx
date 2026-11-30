@@ -39,7 +39,8 @@ const Dashboard = () => {
       }
 
       if (appRes?.data?.data || walletRes?.data?.data) {
-        const wp = appRes?.data?.data?.wp_mobile_sara || walletRes?.data?.data?.admin_wp_sara || appRes?.data?.data?.wp_mobile || walletRes?.data?.data?.admin_wp || appRes?.data?.data?.mobile || walletRes?.data?.data?.admin_mobile || '';
+        const saraWp = appRes?.data?.data?.sara_contact?.wp_mobile;
+        const wp = saraWp || appRes?.data?.data?.wp_mobile_sara || walletRes?.data?.data?.admin_wp_sara || appRes?.data?.data?.wp_mobile || walletRes?.data?.data?.admin_wp || appRes?.data?.data?.mobile || walletRes?.data?.data?.admin_mobile || '';
         if (wp) setWpNumber(wp);
       }
 

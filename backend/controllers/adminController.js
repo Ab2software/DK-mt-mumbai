@@ -89,7 +89,7 @@ exports.getDashboardMetrics = async (req, res) => {
     const [[{ total_withdrawals }]] = await db.query("SELECT SUM(points) as total_withdrawals FROM user_withdraw_request WHERE status = '1'");
     const [[{ total_wallet_balance }]] = await db.query('SELECT SUM(wallet) as total_wallet_balance FROM user_info');
     const [[{ admin_wallet }]] = await db.query('SELECT wallet as admin_wallet FROM admin WHERE id = 1');
-    
+
     // Recent 5 Bids
     const [recentBids] = await db.query('SELECT * FROM user_bid_history ORDER BY id DESC LIMIT 5');
 
@@ -126,33 +126,33 @@ exports.getBadgeCounts = async (req, res) => {
     try {
       const [[resDep]] = await db.query("SELECT COUNT(*) as cnt FROM user_fund_request WHERE status = '0'");
       pending_deposits = Number(resDep?.cnt || 0);
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       const [[resAuto]] = await db.query("SELECT COUNT(*) as cnt FROM user_auto_deposite WHERE status = '0'");
       pending_auto_deposits = Number(resAuto?.cnt || 0);
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       const [[resWith]] = await db.query("SELECT COUNT(*) as cnt FROM user_withdraw_request WHERE (status = '0' OR status = 0 OR status = 'Pending')");
       pending_withdrawals = Number(resWith?.cnt || 0);
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       const [[resChat]] = await db.query("SELECT COUNT(DISTINCT user_phone) as cnt FROM chat_messages WHERE sender_type = 'user' AND is_read = 0");
       unread_chats = Number(resChat?.cnt || 0);
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       const [[resUser]] = await db.query("SELECT COUNT(*) as cnt FROM user_info WHERE status = '0'");
       unapproved_users = Number(resUser?.cnt || 0);
-    } catch (e) {}
+    } catch (e) { }
 
     let new_users_today = 0;
     try {
       const [[resNewUsers]] = await db.query("SELECT COUNT(*) as cnt FROM user_info WHERE DATE(date) = CURDATE()");
       new_users_today = Number(resNewUsers?.cnt || 0);
-    } catch (e) {}
+    } catch (e) { }
 
     // Recent notifications list for admin dropdown
     const recent_notifications = [];
@@ -168,7 +168,7 @@ exports.getBadgeCounts = async (req, res) => {
           tab: 'user_management'
         });
       });
-    } catch (e) {}
+    } catch (e) { }
 
     const total_wallet_pending = pending_deposits + pending_withdrawals;
     const total_notifications = total_wallet_pending + pending_auto_deposits + unread_chats + unapproved_users;
@@ -196,7 +196,7 @@ exports.getBadgeCounts = async (req, res) => {
 // Get List of Users (Supports pagination, search, and status filter)
 exports.getUsers = async (req, res) => {
   try {
-    try { await db.query(`ALTER TABLE user_info ADD COLUMN website_name VARCHAR(100) DEFAULT 'Bharat Matka'`); } catch (e) {}
+    try { await db.query(`ALTER TABLE user_info ADD COLUMN website_name VARCHAR(100) DEFAULT 'Bharat Matka'`); } catch (e) { }
 
     const search = req.query.search ? req.query.search.trim() : '';
     const status = req.query.status !== undefined ? String(req.query.status).trim() : '';
@@ -321,7 +321,7 @@ exports.getPendingDeposits = async (req, res) => {
       if (typeof paymentCtrl.sweepExpiredOrders === 'function') {
         await paymentCtrl.sweepExpiredOrders();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const search = req.query.search ? req.query.search.trim() : '';
     const page = parseInt(req.query.page, 10);
@@ -472,7 +472,7 @@ exports.approveDeposit = async (req, res) => {
     if (orderIdRef) {
       try {
         await db.query("UPDATE gateway_pending_orders SET status = 'COMPLETED' WHERE order_id = ?", [orderIdRef]);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // 1. Mark status as '1' ONLY in the targeted record
@@ -537,12 +537,12 @@ exports.approveDeposit = async (req, res) => {
         exports.processReferralCommission(targetPhone, 'every_deposit', amount);
         exports.processReferralCommission(targetPhone, 'first_deposit', amount);
       }
-    } catch (refErr) {}
+    } catch (refErr) { }
 
     try {
       const { broadcastToAdmins } = require('../socket/chatSocket');
       broadcastToAdmins({ type: 'badge_update', event: 'deposit_approved', id: depositId });
-    } catch (wsErr) {}
+    } catch (wsErr) { }
 
     return res.json({
       success: '1',
@@ -633,7 +633,7 @@ exports.rejectDeposit = async (req, res) => {
     if (orderIdRef) {
       try {
         await db.query("UPDATE gateway_pending_orders SET status = 'CANCELLED' WHERE order_id = ?", [orderIdRef]);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Reject ONLY the targeted record, plus exact twin by UTR/Order if available
@@ -668,7 +668,7 @@ exports.rejectDeposit = async (req, res) => {
     try {
       const { broadcastToAdmins } = require('../socket/chatSocket');
       broadcastToAdmins({ type: 'badge_update', event: 'deposit_rejected', id: depositId });
-    } catch (wsErr) {}
+    } catch (wsErr) { }
 
     return res.json({ success: '1', msg: 'Deposit request rejected' });
   } catch (err) {
@@ -767,7 +767,7 @@ exports.approveWithdrawal = async (req, res) => {
     try {
       const { broadcastToAdmins } = require('../socket/chatSocket');
       broadcastToAdmins({ type: 'badge_update', event: 'withdrawal_approved', id: withdrawId });
-    } catch (wsErr) {}
+    } catch (wsErr) { }
 
     return res.json({ success: '1', msg: 'Withdraw request approved successfully!' });
   } catch (err) {
@@ -821,7 +821,7 @@ exports.rejectWithdrawal = async (req, res) => {
     try {
       const { broadcastToAdmins } = require('../socket/chatSocket');
       broadcastToAdmins({ type: 'badge_update', event: 'withdrawal_rejected', id: withdrawId });
-    } catch (wsErr) {}
+    } catch (wsErr) { }
 
     return res.json({ success: '1', msg: 'Withdraw request rejected & points refunded successfully!' });
   } catch (err) {
@@ -1305,7 +1305,7 @@ exports.deleteDeclaredResult = async (req, res) => {
 
   try {
     const sess = session ? session.toLowerCase() : 'all';
-    
+
     // 1. Revert wallet balances for all matching winners (including Jodi & Sangam)
     const { revertedCount, totalAmount } = await revertWinnersForGame(game_name, date, sess);
 
@@ -1474,7 +1474,7 @@ exports.previewWinners = async (req, res) => {
 
       // 3. Check Jodi and Sangam if Open is declared in chart or provided in request
       const [chartRows] = await db.query(
-        'SELECT * FROM result_chart WHERE TRIM(LOWER(game_name)) = TRIM(LOWER(?)) AND (date = ? OR date = ? OR date LIKE ?) LIMIT 1', 
+        'SELECT * FROM result_chart WHERE TRIM(LOWER(game_name)) = TRIM(LOWER(?)) AND (date = ? OR date = ? OR date LIKE ?) LIMIT 1',
         [game_name, date, altDate1, `${date}%`]
       );
       const chartRow = chartRows && chartRows.length > 0 ? chartRows[0] : null;
@@ -1586,11 +1586,12 @@ exports.getSettings = async (req, res) => {
       const s = String(settings.mpin_status).trim().toLowerCase();
       settings.mpin_status = (s === '0' || s === 'inactive' || s === 'false' || s === 'off') ? '0' : '1';
     }
-    const [contactRows] = await db.query('SELECT * FROM contact_detail LIMIT 1');
-    const contact = contactRows && contactRows.length > 0 ? contactRows[0] : {};
+    const [contactRows] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
+    const contact = contactRows.find(r => Number(r.id) === 1) || contactRows[0] || {};
+    const sara_contact = contactRows.find(r => Number(r.id) === 2) || {};
     const [daysRows] = await db.query("SELECT name FROM withdraw_limit_days WHERE role = 'Days' AND status = 1");
     const withdraw_days = daysRows.map(r => r.name);
-    return res.json({ success: '1', settings: settings || {}, contact: contact || {}, withdraw_days });
+    return res.json({ success: '1', settings: settings || {}, contact: contact || {}, sara_contact: sara_contact || {}, withdraw_days });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ success: '0', error: err.message });
@@ -1648,43 +1649,43 @@ exports.updateSettings = async (req, res) => {
 
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN mpin_status VARCHAR(10) DEFAULT '1'`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN slider_status VARCHAR(10) DEFAULT '1'`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN referral_status VARCHAR(10) DEFAULT '1'`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN referral_type VARCHAR(50) DEFAULT 'signup'`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN app_link TEXT`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN how_to_play TEXT`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN auto_active_status VARCHAR(10) DEFAULT '1'`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN deposit_mode VARCHAR(20) DEFAULT 'manual'`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN active_payment_gateway VARCHAR(50) DEFAULT 'niceupi'`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN auto_upi_id VARCHAR(150) DEFAULT ''`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN privacy_policy_url TEXT`);
-    } catch (e) {}
+    } catch (e) { }
     try {
       await db.query(`ALTER TABLE admin_settings ADD COLUMN data_deletion_url TEXT`);
-    } catch (e) {}
+    } catch (e) { }
 
-    const upiVal = (payment_upi_id !== undefined || upi_payment_id !== undefined) 
-      ? (payment_upi_id || upi_payment_id || '') 
+    const upiVal = (payment_upi_id !== undefined || upi_payment_id !== undefined)
+      ? (payment_upi_id || upi_payment_id || '')
       : (auto_upi_id !== undefined ? auto_upi_id : undefined);
 
     const cleanAutoUpi = auto_upi_id !== undefined ? auto_upi_id.trim() : (upiVal !== undefined ? upiVal.trim() : undefined);
@@ -1693,7 +1694,7 @@ exports.updateSettings = async (req, res) => {
     if (cleanAutoUpi) {
       try {
         await db.query('UPDATE upi_gateways SET upi_id = ?', [cleanAutoUpi]);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Update admin_settings
@@ -1703,7 +1704,7 @@ exports.updateSettings = async (req, res) => {
         await db.query('INSERT INTO admin_settings (id, mpin_status, referral_status) VALUES (1, "1", "1")');
         const [recheck] = await db.query('SELECT id FROM admin_settings LIMIT 1');
         targetRows = recheck;
-      } catch (e) {}
+      } catch (e) { }
     }
     const targetId = targetRows && targetRows.length > 0 ? targetRows[0].id : 1;
 
@@ -1788,25 +1789,25 @@ exports.updateSettings = async (req, res) => {
       try {
         const cleanMpinStatus = (String(mpin_status).trim() === '0' || String(mpin_status).toLowerCase() === 'inactive' || String(mpin_status).toLowerCase() === 'false') ? '0' : '1';
         await db.query('UPDATE admin_settings SET mpin_status = ?', [cleanMpinStatus]);
-      } catch (e) {}
+      } catch (e) { }
     }
     if (slider_status !== undefined && slider_status !== null) {
       try {
         const cleanSlider = String(slider_status).trim() === '0' ? '0' : '1';
         await db.query('UPDATE admin_settings SET slider_status = ?', [cleanSlider]);
-      } catch (e) {}
+      } catch (e) { }
     }
     if (referral_status !== undefined && referral_status !== null) {
       try {
         const cleanReferral = String(referral_status).trim() === '0' ? '0' : '1';
         await db.query('UPDATE admin_settings SET referral_status = ?', [cleanReferral]);
-      } catch (e) {}
+      } catch (e) { }
     }
     if (auto_active_status !== undefined && auto_active_status !== null) {
       try {
         const cleanAutoActive = String(auto_active_status).trim() === '0' ? '0' : '1';
         await db.query('UPDATE admin_settings SET auto_active_status = ?', [cleanAutoActive]);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Update withdraw allowed days if provided
@@ -1831,6 +1832,7 @@ exports.updateSettings = async (req, res) => {
 exports.updateContact = async (req, res) => {
   try {
     const {
+      target_app,
       mobile,
       alt_mobile,
       wp_mobile,
@@ -1851,23 +1853,23 @@ exports.updateContact = async (req, res) => {
       await db.query("ALTER TABLE contact_detail MODIFY COLUMN wp_mobile VARCHAR(100) DEFAULT ''");
       await db.query("ALTER TABLE contact_detail MODIFY COLUMN mobile VARCHAR(100) DEFAULT ''");
       await db.query("ALTER TABLE contact_detail MODIFY COLUMN alt_mobile VARCHAR(100) DEFAULT ''");
-    } catch (colErr) {}
+    } catch (colErr) { }
     try {
       await db.query("ALTER TABLE contact_detail ADD COLUMN wp_mobile_sara VARCHAR(100) DEFAULT ''");
-    } catch (addErr) {}
+    } catch (addErr) { }
 
+    const isSara = String(target_app || '').toLowerCase() === 'sara567';
+    const targetId = isSara ? 2 : 1;
     const cleanWp = String(wp_mobile || '').trim();
-    const cleanWpSara = String(wp_mobile_sara || '').trim();
     const cleanMobile = String(mobile || '').trim();
 
-    const [existing] = await db.query('SELECT id FROM contact_detail LIMIT 1');
+    const [existing] = await db.query('SELECT id FROM contact_detail WHERE id = ? LIMIT 1', [targetId]);
     if (existing && existing.length > 0) {
       await db.query(
         `UPDATE contact_detail SET 
           mobile = ?, 
           alt_mobile = ?,
           wp_mobile = ?, 
-          wp_mobile_sara = ?,
           landline = ?,
           alt_landline = ?,
           email = ?,
@@ -1882,7 +1884,6 @@ exports.updateContact = async (req, res) => {
           cleanMobile,
           alt_mobile || '',
           cleanWp,
-          cleanWpSara,
           landline || '',
           alt_landline || '',
           email || '',
@@ -1892,18 +1893,19 @@ exports.updateContact = async (req, res) => {
           youtube || '',
           instagram || '',
           address || '',
-          existing[0].id
+          targetId
         ]
       );
     } else {
       await db.query(
         `INSERT INTO contact_detail (id, mobile, alt_mobile, wp_mobile, wp_mobile_sara, landline, alt_landline, email, alt_email, facebook, twitter, youtube, instagram, address)
-         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
+          targetId,
           cleanMobile,
           alt_mobile || '',
           cleanWp,
-          cleanWpSara,
+          isSara ? cleanWp : (String(wp_mobile_sara || '').trim()),
           landline || '',
           alt_landline || '',
           email || '',
@@ -1917,7 +1919,21 @@ exports.updateContact = async (req, res) => {
       );
     }
 
-    return res.json({ success: '1', msg: 'Contact Details updated successfully' });
+    // Keep wp_mobile_sara in row 1 synced for legacy readers
+    if (isSara) {
+      try {
+        await db.query('UPDATE contact_detail SET wp_mobile_sara = ? WHERE id = 1', [cleanWp]);
+      } catch (e) {}
+    } else if (wp_mobile_sara !== undefined) {
+      try {
+        await db.query('UPDATE contact_detail SET wp_mobile_sara = ? WHERE id = 1', [String(wp_mobile_sara || '').trim()]);
+      } catch (e) {}
+    }
+
+    return res.json({
+      success: '1',
+      msg: isSara ? 'Sara 567 Contact Details updated successfully' : 'Bharat Matka Contact Details updated successfully'
+    });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ success: '0', error: err.message });
@@ -2475,7 +2491,7 @@ exports.getAutoDeposits = async (req, res) => {
       if (typeof paymentCtrl.sweepExpiredOrders === 'function') {
         await paymentCtrl.sweepExpiredOrders();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const { date, search } = req.query;
     const page = parseInt(req.query.page, 10);
@@ -2704,7 +2720,7 @@ exports.getBidHistoryReport = async (req, res) => {
     const page = parseInt(req.query.page, 10);
     const limit = parseInt(req.query.limit, 10);
     const targetDate = date || new Date().toISOString().slice(0, 10);
-    
+
     const conditions = ['(b.date = ? OR DATE(b.date) = ? OR b.date LIKE ?)'];
     const params = [targetDate, targetDate, `${targetDate}%`];
 
@@ -2856,8 +2872,8 @@ exports.getCustomerSellReport = async (req, res) => {
         FROM user_bid_history
         WHERE date = ? AND game_type = ?
       `;
-      const bidsParams = typeFilter === 'Jodi Digit' 
-        ? [targetDate, typeFilter] 
+      const bidsParams = typeFilter === 'Jodi Digit'
+        ? [targetDate, typeFilter]
         : [fieldName, targetDate, typeFilter];
 
       if (game_name && game_name !== 'all') {
@@ -3235,7 +3251,7 @@ exports.getFundRequests = async (req, res) => {
       if (typeof paymentCtrl.sweepExpiredOrders === 'function') {
         await paymentCtrl.sweepExpiredOrders();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const { date, search, status } = req.query;
     const page = parseInt(req.query.page, 10);
@@ -4160,7 +4176,7 @@ exports.processReferralCommission = async (userPhone, triggerType, triggerAmount
         'INSERT INTO user_referral_commission (referrer_phone, referred_user, amount, remark, date, status) VALUES (?, ?, ?, ?, ?, "1")',
         [referrerPhone, userPhone, commissionAmt, remarkStr, todayStr]
       );
-    } catch (e) {}
+    } catch (e) { }
   } catch (err) {
     console.error('Error processing referral commission:', err);
   }
