@@ -14,7 +14,6 @@ const PrivacyPolicy = () => {
     window.scrollTo(0, 0);
     api.get('/app-info').then(res => {
       if (res.data?.success === '1' && res.data.data) {
-        if (res.data.data.app_name) setAppName(res.data.data.app_name);
         if (res.data.data.mobile) setContactMobile(res.data.data.mobile);
         if (res.data.data.data_deletion_url) setDataDeletionUrl(res.data.data.data_deletion_url);
         if (res.data.data.email) setContactEmail(res.data.data.email);

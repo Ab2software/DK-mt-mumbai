@@ -23,8 +23,7 @@ const DataDeletion = () => {
 
     api.get('/app-info').then(res => {
       if (res.data?.success === '1' && res.data.data) {
-        if (res.data.data.app_name) setAppName(res.data.data.app_name);
-        const wp = res.data.data.wp_mobile || res.data.data.mobile || '';
+        const wp = res.data.data.wp_mobile_sara || res.data.data.wp_mobile || res.data.data.mobile || '';
         if (wp) setWpNumber(wp);
       }
     }).catch(() => {});

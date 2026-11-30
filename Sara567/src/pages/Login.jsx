@@ -34,9 +34,6 @@ const Login = ({ setAuth }) => {
 
     api.get('/app-info').then(res => {
       if (res.data?.success === '1' && res.data.data) {
-        if (res.data.data.app_name) {
-          setAppName(res.data.data.app_name);
-        }
         if (res.data.data.mpin_status !== undefined) {
           const rawM = String(res.data.data.mpin_status).trim().toLowerCase();
           const mVal = (rawM === '0' || rawM === 'inactive' || rawM === 'false' || rawM === 'off') ? '0' : '1';

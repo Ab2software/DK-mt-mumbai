@@ -33,9 +33,6 @@ const Signup = ({ setAuth }) => {
   useEffect(() => {
     api.get('/app-info').then(res => {
       if (res.data?.success === '1' && res.data.data) {
-        if (res.data.data.app_name) {
-          setAppName(res.data.data.app_name);
-        }
         if (res.data.data.referral_status !== undefined) {
           const rStatus = String(res.data.data.referral_status);
           setReferralStatus(rStatus);

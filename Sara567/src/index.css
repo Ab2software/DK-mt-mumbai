@@ -56,6 +56,11 @@
   padding: 0;
 }
 
+html {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   background-color: var(--bg-primary);
   background-image: 
@@ -64,6 +69,7 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-main);
   min-height: 100vh;
+  max-width: 100%;
   overflow-x: hidden;
 }
 
@@ -1279,6 +1285,20 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 8px 24px rgba(230, 0, 0, 0.1);
 }
 
+.markets-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .markets-grid-v2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .game-card-v2 {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -1289,6 +1309,8 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
+  max-width: 100%;
   box-shadow: 0 4px 18px rgba(230, 0, 0, 0.06);
   transition: all 0.25s ease;
 }

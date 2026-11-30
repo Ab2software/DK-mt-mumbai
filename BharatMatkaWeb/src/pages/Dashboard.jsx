@@ -159,7 +159,7 @@ const Dashboard = () => {
   }, [games, sortBy, marketFilter]);
 
   return (
-    <div style={{ maxWidth: '1080px', margin: '0 auto', padding: '16px 16px 32px' }}>
+    <div style={{ width: '100%', maxWidth: '1080px', margin: '0 auto', padding: '16px 14px 32px', boxSizing: 'border-box', overflowX: 'hidden' }}>
       {/* Welcome Toast Notification on New User Registration */}
       {welcomeToast && (
         <div style={{
@@ -558,11 +558,7 @@ const Dashboard = () => {
           )}
         </div>
       ) : (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-          gap: '12px'
-        }}>
+        <div className="markets-grid-v2">
           {sortedGames.map((g) => {
             const open = isMarketOpen(g);
             return (

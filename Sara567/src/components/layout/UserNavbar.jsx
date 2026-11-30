@@ -4,15 +4,7 @@ import { Menu, PlusCircle, Wallet } from 'lucide-react';
 import api from '../../utils/api';
 
 const UserNavbar = ({ onOpenSidebar, wallet = '0', themeColor = 'blue', onThemeChange, onLogout }) => {
-  const [appName, setAppName] = useState('Sara 567');
-
-  useEffect(() => {
-    api.get('/app-info').then(res => {
-      if (res.data?.success === '1' && res.data.data?.app_name) {
-        setAppName(res.data.data.app_name);
-      }
-    }).catch(() => {});
-  }, []);
+  const appName = 'Sara 567';
 
   return (
     <header style={{

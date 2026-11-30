@@ -303,6 +303,10 @@ const UserLayout = ({ children, setAuth }) => {
       {/* Main Content Area with Pull-to-Refresh */}
       <main style={{
         flex: 1,
+        minWidth: 0,
+        width: '100%',
+        maxWidth: '100%',
+        overflowX: 'hidden',
         paddingTop: '64px',
         paddingBottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
         position: 'relative',
