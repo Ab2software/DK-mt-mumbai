@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Play, BarChart3, PlusCircle, ArrowUpRight, Trophy, Percent, Megaphone, Clock, Sparkles, ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
+import { Play, BarChart3, PlusCircle, ArrowUpRight, Trophy, Megaphone, Clock, Sparkles, HelpCircle } from 'lucide-react';
 import api from '../utils/api';
 import { compareMarketTimes } from '../utils/timeSort';
 
@@ -10,9 +10,7 @@ const Dashboard = () => {
   const [marketFilter, setMarketFilter] = useState('all');
   const [alertMsg, setAlertMsg] = useState('Welcome to Sara 567! Place your bets wisely.');
   const [welcomeToast, setWelcomeToast] = useState(null);
-  const [sliderStatus, setSliderStatus] = useState('1');
-  const [sliders, setSliders] = useState([]);
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [wpNumber, setWpNumber] = useState('');
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -24,7 +22,7 @@ const Dashboard = () => {
         setWelcomeToast(`🎉 Welcome, ${justRegistered}! Your account has been registered successfully.`);
         setTimeout(() => setWelcomeToast(null), 8000);
       }
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   const loadData = async () => {
@@ -40,11 +38,9 @@ const Dashboard = () => {
         setGames(sorted);
       }
 
-      if (appRes?.data?.data) {
-        setSliderStatus(appRes.data.data.slider_status ?? '1');
-        if (Array.isArray(appRes.data.data.sliders) && appRes.data.data.sliders.length > 0) {
-          setSliders(appRes.data.data.sliders);
-        }
+      if (appRes?.data?.data || walletRes?.data?.data) {
+        const wp = appRes?.data?.data?.wp_mobile_sara || walletRes?.data?.data?.admin_wp_sara || appRes?.data?.data?.wp_mobile || walletRes?.data?.data?.admin_wp || appRes?.data?.data?.mobile || walletRes?.data?.data?.admin_mobile || '';
+        if (wp) setWpNumber(wp);
       }
 
       const walletAlert = walletRes?.data?.data?.alert_message;
@@ -74,16 +70,6 @@ const Dashboard = () => {
       window.removeEventListener('app_refresh', handleAppRefresh);
     };
   }, []);
-
-  // Auto-play slider carousel every 4 seconds
-  useEffect(() => {
-    if (sliderStatus === '1' && sliders.length > 1) {
-      const slideTimer = setInterval(() => {
-        setCurrentSlide(prev => (prev + 1) % sliders.length);
-      }, 4000);
-      return () => clearInterval(slideTimer);
-    }
-  }, [sliderStatus, sliders.length]);
 
   const cleanTimeToToday = (timeStr) => {
     if (!timeStr) return null;
@@ -233,298 +219,107 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Multiple Image Slider Carousel Banner */}
-      {sliderStatus === '1' && sliders.length > 0 && (
-        <div style={{
-          position: 'relative',
-          width: '100%',
-          borderRadius: '20px',
-          overflow: 'hidden',
-          marginBottom: '24px',
-          boxShadow: '0 4px 20px rgba(0, 30, 80, 0.08)',
-          border: '1px solid #e2e8f0',
-          backgroundColor: '#ffffff'
-        }}>
-          <div style={{
-            display: 'flex',
-            transition: 'transform 0.5s ease-in-out',
-            transform: `translateX(-${currentSlide * 100}%)`,
-            width: '100%'
-          }}>
-            {sliders.map((img, idx) => {
-              const src = img.startsWith('http://') || img.startsWith('https://') || img.startsWith('data:')
-                ? img
-                : (img.startsWith('/') ? img : `/uploads/${img}`);
-
-              return (
-                <div key={idx} style={{ minWidth: '100%', flexShrink: 0, height: '180px', position: 'relative' }}>
-                  <img
-                    src={src}
-                    alt={`Banner ${idx + 1}`}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block'
-                    }}
-                    onError={(e) => {
-                      if (!e.target.dataset.fallbackTried && !img.startsWith('http') && !img.startsWith('data:')) {
-                        e.target.dataset.fallbackTried = 'true';
-                        e.target.src = `/${img.replace(/^\//, '')}`;
-                      } else {
-                        e.target.style.display = 'none';
-                      }
-                    }}
-                  />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Prev/Next Controls */}
-          {sliders.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => setCurrentSlide(prev => (prev - 1 + sliders.length) % sliders.length)}
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '10px',
-                  transform: 'translateY(-50%)',
-                  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                  backdropFilter: 'blur(4px)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#ffffff',
-                  borderRadius: '50%',
-                  width: '34px',
-                  height: '34px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  zIndex: 2
-                }}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrentSlide(prev => (prev + 1) % sliders.length)}
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  right: '10px',
-                  transform: 'translateY(-50%)',
-                  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                  backdropFilter: 'blur(4px)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#ffffff',
-                  borderRadius: '50%',
-                  width: '34px',
-                  height: '34px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  zIndex: 2
-                }}
-              >
-                <ChevronRight size={20} />
-              </button>
-
-              {/* Dot Indicators */}
-              <div style={{
-                position: 'absolute',
-                bottom: '10px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                display: 'flex',
-                gap: '8px',
-                zIndex: 2,
-                backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                padding: '4px 10px',
-                borderRadius: '12px',
-                backdropFilter: 'blur(4px)'
-              }}>
-                {sliders.map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setCurrentSlide(i)}
-                    style={{
-                      width: currentSlide === i ? '18px' : '8px',
-                      height: '8px',
-                      borderRadius: '4px',
-                      backgroundColor: currentSlide === i ? '#DC2626' : 'rgba(255, 255, 255, 0.5)',
-                      border: 'none',
-                      cursor: 'pointer',
-                      transition: 'all 0.3s ease'
-                    }}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Quick Action Shortcut Cards Grid */}
+      {/* Quick Action Colored Cards Grid */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
         gap: '12px',
         marginBottom: '24px'
       }}>
-        <Link to="/add-fund" className="quick-action-pill">
-          <PlusCircle size={20} style={{ color: '#00A843' }} />
-          <span>Add Points</span>
-        </Link>
-        <Link to="/withdraw" className="quick-action-pill">
-          <ArrowUpRight size={20} style={{ color: '#EF4444' }} />
-          <span>Withdraw</span>
-        </Link>
-        <Link to="/win-history" className="quick-action-pill">
-          <Trophy size={20} style={{ color: '#F59E0B' }} />
-          <span>Win History</span>
-        </Link>
-        <Link to="/game-rate" className="quick-action-pill">
-          <Percent size={20} style={{ color: '#E60000' }} />
-          <span>Game Rates</span>
-        </Link>
-      </div>
-
-      {/* Markets Section Header & Sorting Controls */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '12px',
-        marginBottom: '16px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <h4 style={{
-            color: '#E60000',
-            fontWeight: '800',
-            fontSize: '1.25rem',
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
-            margin: 0,
+        <Link
+          to="/add-fund"
+          style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '8px'
-          }}>
-            <Sparkles size={20} style={{ color: '#E60000' }} /> Live Game Markets
-          </h4>
-          <span style={{
-            fontSize: '0.72rem',
-            padding: '3px 8px',
-            borderRadius: '12px',
-            background: 'rgba(230, 0, 0, 0.08)',
-            border: '1px solid rgba(230, 0, 0, 0.2)',
-            color: '#E60000',
-            fontWeight: '700'
-          }}>
-            {sortedGames.length} Markets
-          </span>
-        </div>
+            justifyContent: 'center',
+            gap: '9px',
+            padding: '14px 14px',
+            borderRadius: '14px',
+            background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+            color: '#ffffff',
+            fontSize: '0.9rem',
+            fontWeight: '800',
+            textDecoration: 'none',
+            boxShadow: '0 6px 16px rgba(5, 150, 105, 0.28)',
+            transition: 'transform 0.2s ease'
+          }}
+        >
+          <PlusCircle size={20} style={{ color: '#ffffff', flexShrink: 0 }} />
+          <span>Add Points</span>
+        </Link>
 
-        {/* Sort & Filter Controls */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          flexWrap: 'wrap'
-        }}>
-          {/* Quick Filter: All / Open Only */}
-          <div style={{
-            display: 'inline-flex',
-            backgroundColor: '#f1f5f9',
-            borderRadius: '10px',
-            padding: '3px',
-            border: '1px solid #e2e8f0'
-          }}>
-            <button
-              type="button"
-              onClick={() => setMarketFilter('all')}
-              style={{
-                background: marketFilter === 'all' ? '#E60000' : 'transparent',
-                color: marketFilter === 'all' ? '#ffffff' : '#64748b',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '4px 10px',
-                fontSize: '0.74rem',
-                fontWeight: '700',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              onClick={() => setMarketFilter('open')}
-              style={{
-                background: marketFilter === 'open' ? '#059669' : 'transparent',
-                color: marketFilter === 'open' ? '#ffffff' : '#64748b',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '4px 10px',
-                fontSize: '0.74rem',
-                fontWeight: '700',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              ● Open Only
-            </button>
-          </div>
-
-          {/* Sort By Dropdown */}
-          <div style={{
-            display: 'inline-flex',
+        <Link
+          to="/withdraw"
+          style={{
+            display: 'flex',
             alignItems: 'center',
-            gap: '6px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '4px 8px',
-            boxShadow: '0 2px 8px rgba(0, 30, 80, 0.04)'
-          }}>
-            <Clock size={14} style={{ color: '#E60000', flexShrink: 0 }} />
-            <select
-              id="market-sort-select"
-              aria-label="Sort Live Markets"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#1e293b',
-                fontSize: '0.76rem',
-                fontWeight: '700',
-                cursor: 'pointer',
-                outline: 'none',
-                paddingRight: '4px'
-              }}
-            >
-              <option value="time_asc" style={{ backgroundColor: '#ffffff', color: '#1e293b' }}>
-                ⏰ Time: Earliest First
-              </option>
-              <option value="open_first" style={{ backgroundColor: '#ffffff', color: '#1e293b' }}>
-                🟢 Open Markets First
-              </option>
-              <option value="time_desc" style={{ backgroundColor: '#ffffff', color: '#1e293b' }}>
-                ⏰ Time: Latest First
-              </option>
-              <option value="name_asc" style={{ backgroundColor: '#ffffff', color: '#1e293b' }}>
-                🔤 Name: A to Z
-              </option>
-            </select>
-          </div>
-        </div>
+            justifyContent: 'center',
+            gap: '9px',
+            padding: '14px 14px',
+            borderRadius: '14px',
+            background: 'linear-gradient(135deg, #E60000 0%, #B80000 100%)',
+            color: '#ffffff',
+            fontSize: '0.9rem',
+            fontWeight: '800',
+            textDecoration: 'none',
+            boxShadow: '0 6px 16px rgba(230, 0, 0, 0.28)',
+            transition: 'transform 0.2s ease'
+          }}
+        >
+          <ArrowUpRight size={20} style={{ color: '#ffffff', flexShrink: 0 }} />
+          <span>Withdraw</span>
+        </Link>
+
+        <Link
+          to="/win-history"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '9px',
+            padding: '14px 14px',
+            borderRadius: '14px',
+            background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+            color: '#ffffff',
+            fontSize: '0.9rem',
+            fontWeight: '800',
+            textDecoration: 'none',
+            boxShadow: '0 6px 16px rgba(217, 119, 6, 0.28)',
+            transition: 'transform 0.2s ease'
+          }}
+        >
+          <Trophy size={20} style={{ color: '#ffffff', flexShrink: 0 }} />
+          <span>Win History</span>
+        </Link>
+
+        <a
+          href={`https://wa.me/${String(wpNumber || '').replace(/\D/g, '') || '919876543210'}?text=${encodeURIComponent('Hello Sara 567 Support, I need assistance.')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '9px',
+            padding: '14px 14px',
+            borderRadius: '14px',
+            background: 'linear-gradient(135deg, #25D366 0%, #128C7E 100%)',
+            color: '#ffffff',
+            fontSize: '0.9rem',
+            fontWeight: '800',
+            textDecoration: 'none',
+            boxShadow: '0 6px 16px rgba(18, 140, 126, 0.28)',
+            transition: 'transform 0.2s ease'
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" style={{ flexShrink: 0 }}>
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.11 7.03C8.92 7.03 8.61 7.1 8.36 7.37C8.11 7.64 7.41 8.3 7.41 9.64C7.41 10.98 8.39 12.27 8.52 12.45C8.66 12.63 10.43 15.36 13.15 16.53C13.79 16.81 14.3 16.98 14.69 17.11C15.34 17.31 15.93 17.29 16.4 17.22C16.92 17.14 18 16.56 18.23 15.91C18.46 15.26 18.46 14.7 18.39 14.59C18.32 14.47 18.13 14.41 17.85 14.27C17.57 14.13 16.2 13.45 15.94 13.36C15.69 13.27 15.5 13.22 15.32 13.5C15.13 13.77 14.6 14.41 14.44 14.59C14.28 14.78 14.12 14.8 13.84 14.66C13.56 14.53 12.67 14.23 11.62 13.29C10.79 12.55 10.23 11.64 10.07 11.36C9.91 11.09 10.05 10.93 10.2 10.79C10.32 10.67 10.48 10.46 10.62 10.3C10.76 10.13 10.8 10.02 10.89 9.83C10.99 9.65 10.94 9.48 10.87 9.35C10.8 9.21 10.24 7.84 10.01 7.28C9.78 6.74 9.55 6.81 9.38 6.81C9.22 6.81 9.03 6.8 8.85 6.8L9.11 7.03Z" />
+          </svg>
+          <span>WhatsApp</span>
+        </a>
       </div>
+
+
 
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px 20px', color: '#64748B' }}>

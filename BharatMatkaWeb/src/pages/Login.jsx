@@ -67,7 +67,8 @@ const Login = ({ setAuth }) => {
     try {
       const response = await api.post('/login', {
         phone_number: phone,
-        password: password
+        password: password,
+        website_name: 'Bharat Matka'
       });
 
       const resData = response.data;

@@ -103,6 +103,7 @@ exports.getLandingInfo = async (req, res) => {
     const howToPlay = settings.how_to_play || '#';
     const mobile = contact.mobile || '';
     const wpMobile = contact.wp_mobile || contact.mobile || '';
+    const wpMobileSara = contact.wp_mobile_sara || wpMobile;
     const privacyPolicyUrl = settings.privacy_policy_url || '/privacy-policy';
     const dataDeletionUrl = settings.data_deletion_url || '/data-deletion';
 
@@ -115,6 +116,7 @@ exports.getLandingInfo = async (req, res) => {
         alert_message: alertMessage,
         mobile: mobile,
         wp_mobile: wpMobile,
+        wp_mobile_sara: wpMobileSara,
         email: contact.email || 'support@saraquiz.com',
         privacy_policy_url: privacyPolicyUrl,
         data_deletion_url: dataDeletionUrl,

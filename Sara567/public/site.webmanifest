@@ -1,8 +1,12 @@
 {
+  "id": "/",
   "name": "Sara 567",
   "short_name": "Sara 567",
+  "description": "Sara 567 - Play Online Matka, Check Live Results, Jodi & Panna Charts.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#e60000",
   "icons": [
@@ -24,12 +28,14 @@
     {
       "src": "/img/favicon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "/img/favicon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -159,25 +159,34 @@ async function resolveWorkingApkUrl() {
   return FALLBACK_BACKEND_APK;
 }
 
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+});
+
 function applyDownloadLinksToDOM() {
-  const targetApk = verifiedApkUrl || APK_STORE_FILE;
+  const pwaUrl = `${getFrontendAppOrigin()}/?install=1`;
   document.querySelectorAll('.apk-download-btn').forEach(el => {
-    el.setAttribute('href', targetApk);
-    el.setAttribute('download', 'Bharat-Matka.apk');
+    el.setAttribute('href', pwaUrl);
+    el.removeAttribute('download');
   });
 }
 
-function triggerApkDownload(e) {
+async function triggerApkDownload(e) {
   if (e) e.preventDefault();
-  const targetApk = verifiedApkUrl || APK_STORE_FILE;
-  const a = document.createElement('a');
-  a.href = targetApk;
-  a.setAttribute('download', 'Bharat-Matka.apk');
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    try {
+      await deferredPwaPrompt.userChoice;
+    } catch (_) {}
+    deferredPwaPrompt = null;
+    return;
+  }
+  window.location.href = `${getFrontendAppOrigin()}/?install=1`;
 }
 window.triggerApkDownload = triggerApkDownload;
+window.triggerPwaInstall = triggerApkDownload;
 
 // =========================================================================
 // INITIALIZATION

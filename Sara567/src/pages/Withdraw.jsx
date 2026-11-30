@@ -439,12 +439,25 @@ const Withdraw = () => {
         </div>
       </div>
 
-      {/* Note Card */}
-      <div className="card-glass-v2" style={{ padding: '14px 18px', color: '#64748b', fontSize: '0.82rem' }}>
-        <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <AlertCircle size={16} style={{ color: '#E60000', flexShrink: 0 }} />
-          <span>Withdrawal requests are processed within official market timings. Ensure payment details are accurate.</span>
-        </p>
+      {/* Withdrawal Instructions Card */}
+      <div className="card-glass-v2" style={{ padding: '16px 18px', color: '#475569', fontSize: '0.82rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', color: '#0f172a', fontWeight: '800', fontSize: '0.9rem' }}>
+          <AlertCircle size={17} style={{ color: '#E60000', flexShrink: 0 }} />
+          <span>Withdrawal Instructions</span>
+        </div>
+        <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px', lineHeight: '1.5' }}>
+          <li>
+            Withdrawal requests are processed within official market timings
+            {walletInfo?.withdraw_open_time && walletInfo?.withdraw_close_time
+              ? ` (${formatTime12h(walletInfo.withdraw_open_time)} – ${formatTime12h(walletInfo.withdraw_close_time)})`
+              : ''}.
+          </li>
+          <li>Ensure your Bank Account or UPI ID (PhonePe / Paytm / GPay) details are accurate before submitting.</li>
+          <li>Minimum withdrawal amount is ₹{walletInfo?.min_withdrawal || 500}; requests below the minimum limit will not be accepted.</li>
+          <li>Approved withdrawals are credited directly to your selected Bank or UPI account without extra fees.</li>
+          <li>Avoid submitting multiple duplicate requests while an existing withdrawal is still pending.</li>
+          <li>For any delay or payment query, contact our Support / WhatsApp Help Desk with your registered mobile number.</li>
+        </ul>
       </div>
 
       {/* Modal for updating UPI details */}

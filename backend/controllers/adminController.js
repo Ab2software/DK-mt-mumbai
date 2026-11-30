@@ -196,6 +196,8 @@ exports.getBadgeCounts = async (req, res) => {
 // Get List of Users (Supports pagination, search, and status filter)
 exports.getUsers = async (req, res) => {
   try {
+    try { await db.query(`ALTER TABLE user_info ADD COLUMN website_name VARCHAR(100) DEFAULT 'Bharat Matka'`); } catch (e) {}
+
     const search = req.query.search ? req.query.search.trim() : '';
     const status = req.query.status !== undefined ? String(req.query.status).trim() : '';
     const filter = req.query.filter ? String(req.query.filter).trim() : '';
@@ -206,9 +208,9 @@ exports.getUsers = async (req, res) => {
     const params = [];
 
     if (search) {
-      whereConditions.push('(name LIKE ? OR phone LIKE ? OR email LIKE ?)');
+      whereConditions.push('(name LIKE ? OR phone LIKE ? OR email LIKE ? OR website_name LIKE ?)');
       const searchTerm = `%${search}%`;
-      params.push(searchTerm, searchTerm, searchTerm);
+      params.push(searchTerm, searchTerm, searchTerm, searchTerm);
     }
 
     if (status !== '' && status !== 'all') {
@@ -229,7 +231,7 @@ exports.getUsers = async (req, res) => {
       const total = countRes[0]?.total || 0;
 
       const [users] = await db.query(
-        `SELECT id, name, phone, password, m_pin, email, wallet, status, betting_status, transfer_status, date, referred_by_phone FROM user_info ${whereClause} ORDER BY id DESC LIMIT ${safeLimit} OFFSET ${offset}`,
+        `SELECT id, name, phone, password, m_pin, email, wallet, status, betting_status, transfer_status, date, referred_by_phone, website_name FROM user_info ${whereClause} ORDER BY id DESC LIMIT ${safeLimit} OFFSET ${offset}`,
         params
       );
 
@@ -244,7 +246,7 @@ exports.getUsers = async (req, res) => {
         }
       });
     } else {
-      const [users] = await db.query(`SELECT id, name, phone, password, m_pin, email, wallet, status, betting_status, transfer_status, date, referred_by_phone FROM user_info ${whereClause} ORDER BY id DESC`, params);
+      const [users] = await db.query(`SELECT id, name, phone, password, m_pin, email, wallet, status, betting_status, transfer_status, date, referred_by_phone, website_name FROM user_info ${whereClause} ORDER BY id DESC`, params);
       return res.json({
         success: '1',
         data: users,
@@ -1832,6 +1834,7 @@ exports.updateContact = async (req, res) => {
       mobile,
       alt_mobile,
       wp_mobile,
+      wp_mobile_sara,
       landline,
       alt_landline,
       email,
@@ -1843,14 +1846,18 @@ exports.updateContact = async (req, res) => {
       address
     } = req.body;
 
-    // Ensure columns allow international length without truncation
+    // Ensure columns allow international length without truncation and wp_mobile_sara exists
     try {
       await db.query("ALTER TABLE contact_detail MODIFY COLUMN wp_mobile VARCHAR(100) DEFAULT ''");
       await db.query("ALTER TABLE contact_detail MODIFY COLUMN mobile VARCHAR(100) DEFAULT ''");
       await db.query("ALTER TABLE contact_detail MODIFY COLUMN alt_mobile VARCHAR(100) DEFAULT ''");
     } catch (colErr) {}
+    try {
+      await db.query("ALTER TABLE contact_detail ADD COLUMN wp_mobile_sara VARCHAR(100) DEFAULT ''");
+    } catch (addErr) {}
 
     const cleanWp = String(wp_mobile || '').trim();
+    const cleanWpSara = String(wp_mobile_sara || '').trim();
     const cleanMobile = String(mobile || '').trim();
 
     const [existing] = await db.query('SELECT id FROM contact_detail LIMIT 1');
@@ -1860,6 +1867,7 @@ exports.updateContact = async (req, res) => {
           mobile = ?, 
           alt_mobile = ?,
           wp_mobile = ?, 
+          wp_mobile_sara = ?,
           landline = ?,
           alt_landline = ?,
           email = ?,
@@ -1874,6 +1882,7 @@ exports.updateContact = async (req, res) => {
           cleanMobile,
           alt_mobile || '',
           cleanWp,
+          cleanWpSara,
           landline || '',
           alt_landline || '',
           email || '',
@@ -1888,12 +1897,13 @@ exports.updateContact = async (req, res) => {
       );
     } else {
       await db.query(
-        `INSERT INTO contact_detail (id, mobile, alt_mobile, wp_mobile, landline, alt_landline, email, alt_email, facebook, twitter, youtube, instagram, address)
-         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO contact_detail (id, mobile, alt_mobile, wp_mobile, wp_mobile_sara, landline, alt_landline, email, alt_email, facebook, twitter, youtube, instagram, address)
+         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           cleanMobile,
           alt_mobile || '',
           cleanWp,
+          cleanWpSara,
           landline || '',
           alt_landline || '',
           email || '',

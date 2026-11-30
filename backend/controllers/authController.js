@@ -2,9 +2,16 @@ const db = require('../config/db');
 const jwt = require('jsonwebtoken');
 const { getISTDateTimeStr, getISTDateStr, getISTTimeStr, getISTTime12h } = require('../utils/istDate');
 
+const resolveWebsiteName = (req, explicitName) => {
+  if (explicitName && String(explicitName).trim()) return String(explicitName).trim();
+  const origin = String(req.headers.origin || req.headers.referer || '').toLowerCase();
+  if (origin.includes('sara567') || origin.includes('sara-567')) return 'Sara 567';
+  return 'Bharat Matka';
+};
+
 // User Registration
 exports.signup = async (req, res) => {
-  const { user_name, user_phone, user_password, user_mpin, user_email, token_id, referral_phone } = req.body;
+  const { user_name, user_phone, user_password, user_mpin, user_email, token_id, referral_phone, website_name } = req.body;
 
   if (!user_phone || !user_password || !user_name) {
     return res.json({ success: '0', msg: 'Username, phone and password are required!' });
@@ -13,6 +20,7 @@ exports.signup = async (req, res) => {
   try {
     // Ensure missing columns exist in user_info table
     try { await db.query(`ALTER TABLE user_info ADD COLUMN referred_by_phone VARCHAR(50) DEFAULT NULL`); } catch (e) {}
+    try { await db.query(`ALTER TABLE user_info ADD COLUMN website_name VARCHAR(100) DEFAULT 'Bharat Matka'`); } catch (e) {}
     try { await db.query(`ALTER TABLE user_info ADD COLUMN m_pin VARCHAR(50) DEFAULT ''`); } catch (e) {}
     try { await db.query(`ALTER TABLE user_info ADD COLUMN email VARCHAR(100) DEFAULT ''`); } catch (e) {}
     try { await db.query(`ALTER TABLE user_info ADD COLUMN wallet VARCHAR(50) DEFAULT '0'`); } catch (e) {}
@@ -71,12 +79,13 @@ exports.signup = async (req, res) => {
 
     // Insert user
     const today = getISTDateTimeStr(); // YYYY-MM-DD HH:MM:SS in IST
+    const websiteName = resolveWebsiteName(req, website_name);
     let insertResult;
     try {
       const insertSql = `
         INSERT INTO user_info 
-        (name, phone, password, m_pin, email, wallet, date, status, betting_status, transfer_status, phonepay, googlepay, paytm, referred_by_phone) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '0', '', '', '', ?)
+        (name, phone, password, m_pin, email, wallet, date, status, betting_status, transfer_status, phonepay, googlepay, paytm, referred_by_phone, website_name) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '0', '', '', '', ?, ?)
       `;
       const [resOut] = await db.query(insertSql, [
         user_name,
@@ -88,15 +97,16 @@ exports.signup = async (req, res) => {
         today,
         status,
         initialBettingStatus,
-        referred_by_value
+        referred_by_value,
+        websiteName
       ]);
       insertResult = resOut;
     } catch (insertErr) {
       console.warn('Primary insert failed, attempting fallback insert:', insertErr.message);
       const fallbackSql = `
         INSERT INTO user_info 
-        (name, phone, password, m_pin, email, wallet, date, status, betting_status, transfer_status, phonepay, googlepay, paytm) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '0', '', '', '')
+        (name, phone, password, m_pin, email, wallet, date, status, betting_status, transfer_status, phonepay, googlepay, paytm, website_name) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '0', '', '', '', ?)
       `;
       const [resOut] = await db.query(fallbackSql, [
         user_name,
@@ -107,7 +117,8 @@ exports.signup = async (req, res) => {
         bonus,
         today,
         status,
-        initialBettingStatus
+        initialBettingStatus,
+        websiteName
       ]);
       insertResult = resOut;
     }
@@ -220,13 +231,15 @@ exports.signup = async (req, res) => {
 
 // User Login
 exports.login = async (req, res) => {
-  const { phone_number, password, token_id } = req.body;
+  const { phone_number, password, token_id, website_name } = req.body;
 
   if (!phone_number || !password) {
     return res.json({ success: '0', data: { msg: 'Phone number and password required' } });
   }
 
   try {
+    try { await db.query(`ALTER TABLE user_info ADD COLUMN website_name VARCHAR(100) DEFAULT 'Bharat Matka'`); } catch (e) {}
+
     const [users] = await db.query('SELECT * FROM user_info WHERE phone = ?', [phone_number]);
     if (users.length === 0) {
       return res.json({ success: '0', data: { msg: 'User Not Found!' } });
@@ -239,6 +252,14 @@ exports.login = async (req, res) => {
 
     if (user.status !== '1') {
       return res.json({ success: '0', data: { msg: 'Contact Admin to Activate your Account!' } });
+    }
+
+    // Backfill website_name if missing on older accounts
+    if (!user.website_name || String(user.website_name).trim() === '') {
+      const detectedSite = resolveWebsiteName(req, website_name);
+      try {
+        await db.query('UPDATE user_info SET website_name = ? WHERE id = ?', [detectedSite, user.id]);
+      } catch (e) {}
     }
 
     // Save token if provided

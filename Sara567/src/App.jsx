@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 
 // Layout
 import UserLayout from './components/layout/UserLayout';
+import PwaInstallPrompt from './components/common/PwaInstallPrompt';
 
 // User Pages
 import Dashboard from './pages/Dashboard';
@@ -134,6 +135,7 @@ function App() {
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <PwaInstallPrompt />
     </Router>
   );
 }

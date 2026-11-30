@@ -47,7 +47,7 @@ const Signup = ({ setAuth }) => {
           setMpinStatus(mVal);
           localStorage.setItem('app_mpin_status', mVal);
         }
-        const supportNum = res.data.data.wp_mobile || res.data.data.mobile || '';
+        const supportNum = res.data.data.wp_mobile_sara || res.data.data.wp_mobile || res.data.data.mobile || '';
         if (supportNum) {
           setWpNumber(supportNum);
         }
@@ -90,7 +90,8 @@ const Signup = ({ setAuth }) => {
         user_password: formData.user_password,
         user_mpin: String(mpinStatus) === '1' ? formData.user_mpin : '',
         user_email: formData.user_email,
-        referral_phone: String(referralStatus) !== '0' ? formData.referral_phone : ''
+        referral_phone: String(referralStatus) !== '0' ? formData.referral_phone : '',
+        website_name: 'Sara 567'
       });
 
       const resData = response.data;

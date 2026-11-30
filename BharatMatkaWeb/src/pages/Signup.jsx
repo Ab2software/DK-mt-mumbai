@@ -90,7 +90,8 @@ const Signup = ({ setAuth }) => {
         user_password: formData.user_password,
         user_mpin: String(mpinStatus) === '1' ? formData.user_mpin : '',
         user_email: formData.user_email,
-        referral_phone: String(referralStatus) !== '0' ? formData.referral_phone : ''
+        referral_phone: String(referralStatus) !== '0' ? formData.referral_phone : '',
+        website_name: 'Bharat Matka'
       });
 
       const resData = response.data;

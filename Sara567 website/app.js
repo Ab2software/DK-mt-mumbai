@@ -159,25 +159,34 @@ async function resolveWorkingApkUrl() {
   return FALLBACK_BACKEND_APK;
 }
 
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+});
+
 function applyDownloadLinksToDOM() {
-  const targetApk = verifiedApkUrl || APK_STORE_FILE;
+  const pwaUrl = `${getFrontendAppOrigin()}/?install=1`;
   document.querySelectorAll('.apk-download-btn').forEach(el => {
-    el.setAttribute('href', targetApk);
-    el.setAttribute('download', 'Sara-567.apk');
+    el.setAttribute('href', pwaUrl);
+    el.removeAttribute('download');
   });
 }
 
-function triggerApkDownload(e) {
+async function triggerApkDownload(e) {
   if (e) e.preventDefault();
-  const targetApk = verifiedApkUrl || APK_STORE_FILE;
-  const a = document.createElement('a');
-  a.href = targetApk;
-  a.setAttribute('download', 'Sara-567.apk');
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    try {
+      await deferredPwaPrompt.userChoice;
+    } catch (_) {}
+    deferredPwaPrompt = null;
+    return;
+  }
+  window.location.href = `${getFrontendAppOrigin()}/?install=1`;
 }
 window.triggerApkDownload = triggerApkDownload;
+window.triggerPwaInstall = triggerApkDownload;
 
 // =========================================================================
 // INITIALIZATION
@@ -223,7 +232,7 @@ async function loadAppInfo() {
       const d = data.data;
       appConfig.appName = d.app_name || 'Sara 567';
       if (d.mobile) appConfig.mobile = d.mobile;
-      if (d.wp_mobile) appConfig.wpMobile = d.wp_mobile;
+      if (d.wp_mobile_sara || d.wp_mobile) appConfig.wpMobile = d.wp_mobile_sara || d.wp_mobile;
       if (d.privacy_policy_url) appConfig.privacyPolicyUrl = d.privacy_policy_url;
       if (d.data_deletion_url) appConfig.dataDeletionUrl = d.data_deletion_url;
 

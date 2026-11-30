@@ -4859,6 +4859,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
                       <tr style={{ backgroundColor: '#2a3042', color: '#ffffff', textAlign: 'left' }}>
                         <th style={{ padding: '12px' }}>#</th>
                         <th style={{ padding: '12px' }}>User Name</th>
+                        <th style={{ padding: '12px' }}>Website</th>
                         <th style={{ padding: '12px' }}>Mobile</th>
                         <th style={{ padding: '12px' }}>Email</th>
                         <th style={{ padding: '12px' }}>Date</th>
@@ -4875,6 +4876,26 @@ const AdminDashboard = ({ setAdminAuth }) => {
                         <tr key={u.id} style={{ borderBottom: '1px solid #eff2f7' }}>
                           <td style={{ padding: '12px' }}>{(userPage - 1) * userPerPage + idx + 1}</td>
                           <td style={{ padding: '12px', color: '#f1673e', fontWeight: '500' }}>{u.name || 'User'}</td>
+                          <td style={{ padding: '12px', whiteSpace: 'nowrap' }}>
+                            {(() => {
+                              const site = u.website_name || 'Bharat Matka';
+                              const isSara = String(site).toLowerCase().includes('sara');
+                              return (
+                                <span style={{
+                                  display: 'inline-block',
+                                  padding: '3px 10px',
+                                  borderRadius: '12px',
+                                  fontSize: '0.74rem',
+                                  fontWeight: '700',
+                                  backgroundColor: isSara ? '#fef2f2' : '#eff6ff',
+                                  color: isSara ? '#dc2626' : '#1d4ed8',
+                                  border: isSara ? '1px solid #fecaca' : '1px solid #bfdbfe'
+                                }}>
+                                  {site}
+                                </span>
+                              );
+                            })()}
+                          </td>
                           <td style={{ padding: '12px', whiteSpace: 'nowrap' }}>
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                               <span>{u.phone}</span>
@@ -7785,7 +7806,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
                     </div>
                     <div>
                       <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>
-                        WhatsApp Number (with Country Code)
+                        WhatsApp Number 1 — Bharat Matka (with Country Code)
                       </label>
                       <input
                         type="text"
@@ -7795,11 +7816,11 @@ const AdminDashboard = ({ setAdminAuth }) => {
                         style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
                       />
                       <small style={{ color: '#74788d', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
-                        Enter complete digits with country code without '+' or spaces. International numbers supported. Whatever value is entered will be used directly.
+                        Used on Bharat Matka App &amp; Website. Enter complete digits with country code (no extra 91 added).
                       </small>
                       {contactData.wp_mobile && (
                         <div style={{ marginTop: '5px', fontSize: '0.78rem' }}>
-                          <span style={{ color: '#74788d' }}>Active WhatsApp link: </span>
+                          <span style={{ color: '#74788d' }}>Bharat Matka link: </span>
                           <a
                             href={`https://wa.me/${String(contactData.wp_mobile).replace(/\D/g, '')}`}
                             target="_blank"
@@ -7807,6 +7828,34 @@ const AdminDashboard = ({ setAdminAuth }) => {
                             style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}
                           >
                             https://wa.me/{String(contactData.wp_mobile).replace(/\D/g, '')}
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>
+                        WhatsApp Number 2 — Sara 567 (with Country Code)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 919876543210 or 447911123456"
+                        value={contactData.wp_mobile_sara || ''}
+                        onChange={(e) => setContactData({ ...contactData, wp_mobile_sara: e.target.value })}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                      />
+                      <small style={{ color: '#74788d', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
+                        Used on Sara 567 App &amp; Website. Enter complete digits with country code (no extra 91 added).
+                      </small>
+                      {contactData.wp_mobile_sara && (
+                        <div style={{ marginTop: '5px', fontSize: '0.78rem' }}>
+                          <span style={{ color: '#74788d' }}>Sara 567 link: </span>
+                          <a
+                            href={`https://wa.me/${String(contactData.wp_mobile_sara).replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}
+                          >
+                            https://wa.me/{String(contactData.wp_mobile_sara).replace(/\D/g, '')}
                           </a>
                         </div>
                       )}

@@ -42,7 +42,7 @@ const Login = ({ setAuth }) => {
           const mVal = (rawM === '0' || rawM === 'inactive' || rawM === 'false' || rawM === 'off') ? '0' : '1';
           localStorage.setItem('app_mpin_status', mVal);
         }
-        const supportNum = res.data.data.wp_mobile || res.data.data.mobile || '';
+        const supportNum = res.data.data.wp_mobile_sara || res.data.data.wp_mobile || res.data.data.mobile || '';
         if (supportNum) {
           setWpNumber(supportNum);
         }
@@ -67,7 +67,8 @@ const Login = ({ setAuth }) => {
     try {
       const response = await api.post('/login', {
         phone_number: phone,
-        password: password
+        password: password,
+        website_name: 'Sara 567'
       });
 
       const resData = response.data;

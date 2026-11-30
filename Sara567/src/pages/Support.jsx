@@ -228,7 +228,7 @@ const Support = () => {
         if (isMounted) {
           const appData = appRes?.data?.data || {};
           const walletData = walletRes?.data?.data || {};
-          const num = appData.wp_mobile || walletData.admin_wp || walletData.admin_mobile || appData.mobile || '';
+          const num = appData.wp_mobile_sara || walletData.admin_wp_sara || appData.wp_mobile || walletData.admin_wp || walletData.admin_mobile || appData.mobile || '';
           if (num) setWpNumber(num);
         }
 

@@ -1,4 +1,9 @@
-const express = require('express');
+let express;
+try {
+  express = require('express');
+} catch (e) {
+  express = require('../../backend/node_modules/express');
+}
 const router = express.Router();
 const resultController = require('../controllers/resultController');
 
