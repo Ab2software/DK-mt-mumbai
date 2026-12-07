@@ -17,7 +17,7 @@
   <meta name="description"
     content="Sara 567 gives you live Satta Matka results plus complete jodi and panel (pana) chart records for Kalyan, Milan, Rajdhani, Time Bazar and more markets — updated fast, all in one place.">
   <meta name="keywords"
-    content="sara 567, sara 567 app, sara 567 download, sara567 app download, sara567 apk download, sara567 original app, sara567 game, sara567 online, sara567 result, sara567 chart, sara567 matka, sara567 satta, sara567 how to play, sara 567 app download, sara 567 apk, sara 567 chart, sara 567 matka, sara 567 original app, sara matka, play online matka, today result, sara matka 2026, online matka game, play matka online, live matka result, matka jodi chart, panna chart, gaming platform india, fast result game, radha morning chart, radha morning, lata morning chart, lata morning, lata night chart, sita morning chart, sita day chart, sridevi night chart, Sara567 review, sara567 website, SRIDEVI SATTA JODI CHART">
+    content="sara567, sara 567, sara 567 matka, 567matka, 567 matka, dpboss, matka, online matka play, satta matka, satta game, sara 567 app, sara 567 download, sara567 app download, sara567 apk download, sara567 original app, sara567 game, sara567 online, sara567 result, sara567 chart, sara567 matka, sara567 satta, sara567 how to play, sara 567 app download, sara 567 apk, sara 567 chart, sara 567 original app, sara matka, play online matka, today result, sara matka 2026, online matka game, play matka online, live matka result, matka jodi chart, panna chart, gaming platform india, fast result game, radha morning chart, radha morning, lata morning chart, lata morning, lata night chart, sita morning chart, sita day chart, sridevi night chart, Sara567 review, sara567 website, SRIDEVI SATTA JODI CHART">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow">
   <meta name="author" content="Sara 567">
@@ -63,7 +63,7 @@
         "@id": "https://sara567.com/#website",
         "url": "https://sara567.com/",
         "name": "Sara 567",
-        "alternateName": ["Sara Matka", "Sara Matka 2026", "Sara 567 Matka", "Play Online Matka"],
+        "alternateName": ["sara567", "Sara 567", "Sara 567 Matka", "567matka", "567 matka", "DPBoss Matka", "Online Matka Play", "Satta Matka", "Satta Game"],
         "description": "Sara Matka 2026 (Sara 567) — Play online matka, check Today Result live, Jodi & Panna charts, and download official Android APK."
       },
       {
@@ -142,7 +142,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=20261112">
+  <link rel="stylesheet" href="style.css?v=20261207">
 </head>
 
 <body>
@@ -164,16 +164,22 @@
 
       <!-- Right: Clean Pill Navigation Links -->
       <nav class="nav-desktop">
-        <a href="apk/Sara-567.apk" download="Sara-567.apk" class="nav-pill apk-download-btn">
-          Register
+        <a href="https://app-sara567.onrender.com/?install=1" class="nav-pill apk-download-btn" onclick="triggerApkDownload(event)">
+          Install App
         </a>
-        <a href="#how-to-play" class="nav-pill" onclick="openHowToPlayModal(event)">
+        <a href="/how-to-play.html" class="nav-pill">
           How to Play
         </a>
-        <a href="#available-games" class="nav-pill">
+        <a href="/matka-charts.html" class="nav-pill">
           Charts
         </a>
-        <a href="#about-footer" class="nav-pill">
+        <a href="/earn-to-play.html" class="nav-pill">
+          Earn to Play
+        </a>
+        <a href="/faq.html" class="nav-pill">
+          FAQ
+        </a>
+        <a href="/about-us.html" class="nav-pill">
           About Us
         </a>
       </nav>
@@ -198,23 +204,29 @@
       <button id="closeMenuBtn" class="mobile-drawer-close" aria-label="Close Menu">&times;</button>
     </div>
     <div class="mobile-drawer-links">
-      <a href="apk/Sara-567.apk" download="Sara-567.apk" class="apk-download-btn">
-        <i class="fa-solid fa-user-plus"></i> Register / Download App
+      <a href="https://app-sara567.onrender.com/?install=1" class="apk-download-btn" onclick="triggerApkDownload(event)">
+        <i class="fa-solid fa-user-plus"></i> Install App / Register
       </a>
-      <a href="#win-rates" onclick="closeMobileMenu()">
-        <i class="fa-solid fa-trophy"></i> Game Win Rates
+      <a href="/about-us.html" onclick="closeMobileMenu()">
+        <i class="fa-solid fa-circle-info"></i> About Us
       </a>
-      <a href="#available-games" onclick="closeMobileMenu()">
-        <i class="fa-solid fa-chart-simple"></i> Charts &amp; Available Games
+      <a href="/earn-to-play.html" onclick="closeMobileMenu()">
+        <i class="fa-solid fa-coins"></i> Earn to Play
       </a>
-      <a href="#how-to-play" onclick="closeMobileMenu(); openHowToPlayModal(event);">
+      <a href="/easy-to-earn.html" onclick="closeMobileMenu()">
+        <i class="fa-solid fa-bolt"></i> Easy to Earn
+      </a>
+      <a href="/how-to-play.html" onclick="closeMobileMenu()">
         <i class="fa-solid fa-circle-play"></i> How to Play
       </a>
-      <a href="/support" class="dyn-chat-link">
-        <i class="fa-solid fa-headset"></i> Live Chat Support
+      <a href="/matka-charts.html" onclick="closeMobileMenu()">
+        <i class="fa-solid fa-chart-simple"></i> Matka Charts
       </a>
-      <a href="#about-footer" onclick="closeMobileMenu()">
-        <i class="fa-solid fa-circle-info"></i> About Us
+      <a href="/faq.html" onclick="closeMobileMenu()">
+        <i class="fa-solid fa-circle-question"></i> FAQ
+      </a>
+      <a href="/contact-us.html" onclick="closeMobileMenu()">
+        <i class="fa-solid fa-headset"></i> Contact Us
       </a>
     </div>
   </div>
@@ -250,7 +262,7 @@
 
         <!-- Primary Action Pills (Matching Reference UI) -->
         <div class="hero-dp-actions">
-          <a href="https://sara567.com/?install=1" class="btn-dp-download apk-download-btn" onclick="triggerApkDownload(event)">
+          <a href="https://app-sara567.onrender.com/?install=1" class="btn-dp-download apk-download-btn" onclick="triggerApkDownload(event)">
             <i class="fa-solid fa-mobile-screen-button"></i>
             <span>Install Sara 567 App</span>
           </a>
@@ -513,15 +525,25 @@
       <div class="footer-quick-links">
         <a href="https://app-sara567.onrender.com/?install=1" class="apk-download-btn" onclick="triggerApkDownload(event)">Install App</a>
         <span>|</span>
-        <a href="/support" class="dyn-chat-link">24x7 Live Chat Support</a>
+        <a href="/about-us.html">About Us</a>
         <span>|</span>
-        <a href="#win-rates">Game Win Rates</a>
+        <a href="/earn-to-play.html">Earn to Play</a>
         <span>|</span>
-        <a href="#available-games">Charts</a>
+        <a href="/easy-to-earn.html">Easy to Earn</a>
         <span>|</span>
-        <a href="/privacy-policy" class="dyn-privacy-link">Privacy Policy</a>
+        <a href="/how-to-play.html">How to Play</a>
         <span>|</span>
-        <a href="/data-deletion" class="dyn-deletion-link">Data Deletion</a>
+        <a href="/matka-charts.html">Matka Charts</a>
+        <span>|</span>
+        <a href="/faq.html">FAQ</a>
+        <span>|</span>
+        <a href="/privacy-policy.html">Privacy Policy</a>
+        <span>|</span>
+        <a href="/terms-and-conditions.html">Terms &amp; Conditions</a>
+        <span>|</span>
+        <a href="/responsible-gaming.html">Responsible Gaming</a>
+        <span>|</span>
+        <a href="/contact-us.html">Contact Us</a>
       </div>
 
       <!-- Install App CTA at End of Page -->
@@ -532,6 +554,10 @@
         </a>
       </div>
 
+      
+      <p class="footer-desc" style="margin-top: 8px; font-size: 0.82rem; opacity: 0.9;">
+        <strong>Sara567 (Sara 567 | Sara 567 Matka | 567Matka | 567 Matka)</strong> — Trusted <strong>DPBoss</strong> style <strong>Matka</strong> portal for <strong>Online Matka Play</strong>, live <strong>Satta Matka</strong> results, and <strong>Satta Game</strong> Jodi &amp; Panna charts.
+      </p>
       <div class="footer-divider"></div>
 
       <div class="footer-copyright">
@@ -598,9 +624,9 @@
           </div>
         </div>
         <div style="margin-top: 20px; text-align: center;">
-          <a href="apk/Sara-567.apk" download="Sara-567.apk" class="hero-download-cta apk-download-btn"
+          <a href="https://app-sara567.onrender.com/?install=1" class="hero-download-cta apk-download-btn" onclick="triggerApkDownload(event)"
             style="display: inline-flex; align-items: center; gap: 10px;">
-            <i class="fa-brands fa-android"></i> DOWNLOAD OFFICIAL APK NOW
+            <i class="fa-solid fa-mobile-screen-button"></i> INSTALL SARA 567 APP NOW
           </a>
         </div>
       </div>
@@ -615,8 +641,8 @@
 
   <!-- Mobile Sticky Bottom Bar -->
   <div class="mobile-sticky-bar">
-    <a href="apk/Sara-567.apk" download="Sara-567.apk" class="btn-sticky-download apk-download-btn">
-      <i class="fa-brands fa-android"></i> DOWNLOAD APK
+    <a href="https://app-sara567.onrender.com/?install=1" class="btn-sticky-download apk-download-btn" onclick="triggerApkDownload(event)">
+      <i class="fa-brands fa-android"></i> INSTALL APP
     </a>
     <a href="/support" class="btn-sticky-chat dyn-chat-link">
       <i class="fa-solid fa-comments"></i> Live Chat
@@ -624,7 +650,7 @@
   </div>
 
   <!-- JavaScript -->
-  <script src="app.js?v=20261112"></script>
+  <script src="app.js?v=20261207"></script>
   <script>
     const mobileDrawer = document.getElementById('mobileMenuDrawer');
     const hamburgerBtn = document.getElementById('hamburgerBtn');

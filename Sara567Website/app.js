@@ -174,6 +174,8 @@ function applyDownloadLinksToDOM() {
 
 async function triggerApkDownload(e) {
   if (e) e.preventDefault();
+  const drawer = document.getElementById('mobileMenuDrawer');
+  if (drawer) drawer.classList.remove('open');
   window.location.href = `${getFrontendAppOrigin()}/?install=1`;
 }
 window.triggerApkDownload = triggerApkDownload;
@@ -588,8 +590,7 @@ function initEventListeners() {
   document.addEventListener('click', e => {
     const btn = e.target.closest('.apk-download-btn');
     if (btn) {
-      btn.setAttribute('href', verifiedApkUrl || APK_STORE_FILE);
-      btn.setAttribute('download', 'Sara-567.apk');
+      triggerApkDownload(e);
     }
   });
 
