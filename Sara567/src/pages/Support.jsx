@@ -256,10 +256,10 @@ const Support = () => {
   // Direct WhatsApp Connect Handler
   const handleOpenWhatsApp = (customText = '') => {
     const cleanWp = String(wpNumber || '').replace(/\D/g, '');
-    const finalWp = cleanWp || '919876543210';
+    if (!cleanWp) return;
     const defaultMsg = `Hello Sara 567 Support, I need assistance.${userName ? ` My name is ${userName}.` : ''}${userPhone ? ` Registered Mobile: ${userPhone}.` : ''}`;
     const textToSend = customText || defaultMsg;
-    const url = `https://wa.me/${finalWp}?text=${encodeURIComponent(textToSend)}`;
+    const url = `https://wa.me/${cleanWp}?text=${encodeURIComponent(textToSend)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 

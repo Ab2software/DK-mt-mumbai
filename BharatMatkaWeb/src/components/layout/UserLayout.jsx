@@ -320,9 +320,9 @@ const UserLayout = ({ children, setAuth }) => {
       </main>
 
       {/* Floating Direct WhatsApp Connect Button */}
-      {location.pathname !== '/support' && (
+      {location.pathname !== '/support' && String(wpNumber || '').replace(/\D/g, '') && (
         <a
-          href={`https://wa.me/${String(wpNumber || '').replace(/\D/g, '') || '919876543210'}?text=${encodeURIComponent('Hello Bharat Matka Support, I need assistance.')}`}
+          href={`https://wa.me/${String(wpNumber || '').replace(/\D/g, '')}?text=${encodeURIComponent('Hello Bharat Matka Support, I need assistance.')}`}
           target="_blank"
           rel="noopener noreferrer"
           style={{

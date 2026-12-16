@@ -237,20 +237,22 @@ const Login = ({ setAuth }) => {
           DON'T HAVE AN ACCOUNT? REGISTER
         </Link>
 
-        {/* WhatsApp Link matching Image 1 */}
-        <div className="auth-whatsapp-row">
-          <a
-            href={`https://wa.me/${(wpNumber || '919876543210').replace(/\D/g, '')}`}
-            target="_blank"
-            rel="noreferrer"
-            className="auth-whatsapp-link"
-          >
-            <div className="auth-whatsapp-icon-circle">
-              <MessageCircle size={16} fill="#ffffff" />
-            </div>
-            <span>{wpNumber ? (wpNumber.startsWith('+') ? wpNumber : `+${wpNumber}`) : '+919876543210'}</span>
-          </a>
-        </div>
+        {/* WhatsApp Link */}
+        {String(wpNumber || '').replace(/\D/g, '') && (
+          <div className="auth-whatsapp-row">
+            <a
+              href={`https://wa.me/${String(wpNumber || '').replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noreferrer"
+              className="auth-whatsapp-link"
+            >
+              <div className="auth-whatsapp-icon-circle">
+                <MessageCircle size={16} fill="#ffffff" />
+              </div>
+              <span>{wpNumber.startsWith('+') ? wpNumber : `+${wpNumber}`}</span>
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Forgot Password / Help Modal */}

@@ -294,9 +294,9 @@ const Dashboard = () => {
         </Link>
 
         <a
-          href={`https://wa.me/${String(wpNumber || '').replace(/\D/g, '') || '919876543210'}?text=${encodeURIComponent('Hello Sara 567 Support, I need assistance.')}`}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={String(wpNumber || '').replace(/\D/g, '') ? `https://wa.me/${String(wpNumber || '').replace(/\D/g, '')}?text=${encodeURIComponent('Hello Sara 567 Support, I need assistance.')}` : '/support'}
+          target={String(wpNumber || '').replace(/\D/g, '') ? '_blank' : undefined}
+          rel={String(wpNumber || '').replace(/\D/g, '') ? 'noopener noreferrer' : undefined}
           style={{
             display: 'flex',
             alignItems: 'center',

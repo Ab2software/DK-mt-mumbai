@@ -89,8 +89,9 @@ const UserLayout = ({ children, setAuth }) => {
         transfer_status: String(prof.transfer_status ?? walletRes?.data?.data?.transfer_status ?? '1')
       });
 
-      if (appInfo.wp_mobile_sara || appInfo.wp_mobile || appInfo.mobile) {
-        setWpNumber(appInfo.wp_mobile_sara || appInfo.wp_mobile || appInfo.mobile);
+      const saraWpNum = appInfo.sara_contact?.wp_mobile || appInfo.wp_mobile_sara || appInfo.sara_contact?.mobile || appInfo.wp_mobile || appInfo.mobile;
+      if (saraWpNum) {
+        setWpNumber(saraWpNum);
       }
 
       if (prof.name) localStorage.setItem('name', prof.name);

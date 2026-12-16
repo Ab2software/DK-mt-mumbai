@@ -269,16 +269,24 @@ function applyBrandingDOM() {
     el.setAttribute('href', `${appOrigin}/support`);
   });
 
-  const wpDigits = String(appConfig.wpMobile || appConfig.mobile || '').replace(/\D/g, '') || '919876543210';
-  const wpBtn = document.getElementById('dynWhatsappBtn');
-  if (wpBtn) {
-    wpBtn.setAttribute('href', `https://wa.me/${wpDigits}?text=${encodeURIComponent('Hello Sara 567 Support, I need assistance.')}`);
-  }
+  const wpDigits = String(appConfig.wpMobile || appConfig.mobile || '').replace(/\D/g, '');
+  const wpUrl = wpDigits
+    ? `https://wa.me/${wpDigits}?text=${encodeURIComponent('Hello Sara 567 Support, I need assistance.')}`
+    : `${appOrigin}/support`;
 
-  const callDigits = String(appConfig.mobile || appConfig.wpMobile || '').replace(/\D/g, '') || '919876543210';
+  document.querySelectorAll('#dynWhatsappBtn, .dyn-whatsapp-link').forEach(el => {
+    el.setAttribute('href', wpUrl);
+  });
+
+  const callDigits = String(appConfig.mobile || appConfig.wpMobile || '').replace(/\D/g, '');
   const callBtn = document.getElementById('dynCallBtn');
   if (callBtn) {
-    callBtn.setAttribute('href', `tel:${callDigits}`);
+    if (callDigits) {
+      callBtn.setAttribute('href', `tel:${callDigits}`);
+      callBtn.style.display = '';
+    } else {
+      callBtn.setAttribute('href', `${appOrigin}/support`);
+    }
   }
 }
 
