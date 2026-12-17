@@ -61,8 +61,9 @@ exports.getLandingInfo = async (req, res) => {
 
     try { await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT ''"); } catch (e) {}
     const [contactRows] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
-    const contact = contactRows.find(r => r.app_key === 'bharat_matka') || contactRows.find(r => r.app_key !== 'sara567') || {};
+    const contact = contactRows.find(r => r.app_key === 'bharat_matka') || contactRows.find(r => r.app_key !== 'sara567' && r.app_key !== 'dpboss') || {};
     const saraContactRow = contactRows.find(r => r.app_key === 'sara567') || {};
+    const dpbossContactRow = contactRows.find(r => r.app_key === 'dpboss') || {};
 
     let ratesRows = [];
     try {
@@ -111,6 +112,11 @@ exports.getLandingInfo = async (req, res) => {
       wp_mobile: wpMobileSara,
       email: saraContactRow.email || contact.email || 'support@saraquiz.com'
     };
+    const dpbossContact = {
+      mobile: dpbossContactRow.mobile || mobile,
+      wp_mobile: dpbossContactRow.wp_mobile || dpbossContactRow.mobile || wpMobile,
+      email: dpbossContactRow.email || contact.email || 'support@dpboss567.com'
+    };
     const privacyPolicyUrl = settings.privacy_policy_url || '/privacy-policy';
     const dataDeletionUrl = settings.data_deletion_url || '/data-deletion';
 
@@ -125,6 +131,7 @@ exports.getLandingInfo = async (req, res) => {
         wp_mobile: wpMobile,
         wp_mobile_sara: wpMobileSara,
         sara_contact: saraContact,
+        dpboss_contact: dpbossContact,
         email: contact.email || 'support@saraquiz.com',
         privacy_policy_url: privacyPolicyUrl,
         data_deletion_url: dataDeletionUrl,

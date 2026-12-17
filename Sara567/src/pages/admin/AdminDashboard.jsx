@@ -427,6 +427,11 @@ const AdminDashboard = ({ setAdminAuth }) => {
   const [saraContactMsg, setSaraContactMsg] = useState('');
   const [saraContactError, setSaraContactError] = useState('');
 
+  const [dpbossContactData, setDpbossContactData] = useState({});
+  const [dpbossContactLoading, setDpbossContactLoading] = useState(false);
+  const [dpbossContactMsg, setDpbossContactMsg] = useState('');
+  const [dpbossContactError, setDpbossContactError] = useState('');
+
   const [howToPlayContent, setHowToPlayContent] = useState('');
   const [howToPlayLoading, setHowToPlayLoading] = useState(false);
   const [howToPlayMsg, setHowToPlayMsg] = useState('');
@@ -1243,6 +1248,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
         setSettingsData(res.data.settings || {});
         setContactData(res.data.contact || {});
         setSaraContactData(res.data.sara_contact || {});
+        setDpbossContactData(res.data.dpboss_contact || {});
         setWithdrawDays(res.data.withdraw_days || []);
         setHowToPlayContent(res.data.settings?.how_to_play || '');
       }
@@ -1508,6 +1514,28 @@ const AdminDashboard = ({ setAdminAuth }) => {
       setSaraContactError('Error updating Sara 567 contact details');
     } finally {
       setSaraContactLoading(false);
+    }
+  };
+
+  const handleSaveDpbossContactDetails = async (e) => {
+    e.preventDefault();
+    setDpbossContactLoading(true);
+    setDpbossContactMsg('');
+    setDpbossContactError('');
+    try {
+      const { id: _id, app_key: _appKey, ...cleanPayload } = dpbossContactData || {};
+      const res = await api.post('/admin/settings/contact/update', { ...cleanPayload, target_app: 'dpboss' }, getHeaders());
+      if (res.data.success === '1') {
+        setDpbossContactMsg('DPBoss 567 Contact Details Updated Successfully!');
+        fetchSettings();
+      } else {
+        setDpbossContactError(res.data.msg || 'Failed to update DPBoss 567 contact details');
+      }
+    } catch (err) {
+      console.error(err);
+      setDpbossContactError('Error updating DPBoss 567 contact details');
+    } finally {
+      setDpbossContactLoading(false);
     }
   };
 
@@ -8055,6 +8083,124 @@ const AdminDashboard = ({ setAdminAuth }) => {
                       style={{ backgroundColor: '#E60000', color: '#ffffff', border: 'none', borderRadius: '6px', padding: '10px 24px', fontSize: '0.88rem', fontWeight: '700', cursor: 'pointer' }}
                     >
                       {saraContactLoading ? 'Saving...' : 'Save Sara 567 Contact'}
+                    </button>
+                  </form>
+                </div>
+
+                {/* WINDOW 3: DPBOSS 567 CONTACT DETAILS */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #f59e0b', padding: '24px', boxShadow: '0 1px 4px rgba(245, 158, 11, 0.14)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #fef3c7' }}>
+                    <h4 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#0B1E4D', margin: 0 }}>
+                      DPBoss 567 — Contact Details
+                    </h4>
+                    <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#0B1E4D', backgroundColor: '#FEF3C7', padding: '4px 10px', borderRadius: '50px' }}>
+                      dpboss567
+                    </span>
+                  </div>
+
+                  {dpbossContactMsg && <div style={{ padding: '10px 14px', backgroundColor: '#d4edda', color: '#155724', borderRadius: '6px', marginBottom: '14px', fontSize: '0.85rem' }}>{dpbossContactMsg}</div>}
+                  {dpbossContactError && <div style={{ padding: '10px 14px', backgroundColor: '#f8d7da', color: '#721c24', borderRadius: '6px', marginBottom: '14px', fontSize: '0.85rem' }}>{dpbossContactError}</div>}
+
+                  <form onSubmit={handleSaveDpbossContactDetails}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Mobile No.</label>
+                        <input
+                          type="text"
+                          placeholder="eg. 9876543210"
+                          value={dpbossContactData.mobile || ''}
+                          onChange={(e) => setDpbossContactData({ ...dpbossContactData, mobile: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '700', color: '#0B1E4D', display: 'block', marginBottom: '6px' }}>
+                          DPBoss 567 WhatsApp No.
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 919876543210 or 447911123456"
+                          value={dpbossContactData.wp_mobile || ''}
+                          onChange={(e) => setDpbossContactData({ ...dpbossContactData, wp_mobile: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1.5px solid #f59e0b', fontSize: '0.88rem' }}
+                        />
+                        {dpbossContactData.wp_mobile && (
+                          <div style={{ marginTop: '4px', fontSize: '0.72rem' }}>
+                            <a href={`https://wa.me/${String(dpbossContactData.wp_mobile).replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ color: '#25D366', fontWeight: '600', textDecoration: 'underline' }}>
+                              https://wa.me/{String(dpbossContactData.wp_mobile).replace(/\D/g, '')}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Landline (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Enter Landline No."
+                          value={dpbossContactData.landline || ''}
+                          onChange={(e) => setDpbossContactData({ ...dpbossContactData, landline: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 1</label>
+                        <input
+                          type="email"
+                          placeholder="Enter Email Id"
+                          value={dpbossContactData.email || ''}
+                          onChange={(e) => setDpbossContactData({ ...dpbossContactData, email: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Email 2 (Optional)</label>
+                        <input
+                          type="email"
+                          placeholder="Enter Email Id (Optional)"
+                          value={dpbossContactData.alt_email || ''}
+                          onChange={(e) => setDpbossContactData({ ...dpbossContactData, alt_email: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Facebook (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Enter Facebook Link"
+                          value={dpbossContactData.facebook || ''}
+                          onChange={(e) => setDpbossContactData({ ...dpbossContactData, facebook: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Twitter (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Enter Twitter Link"
+                          value={dpbossContactData.twitter || ''}
+                          onChange={(e) => setDpbossContactData({ ...dpbossContactData, twitter: e.target.value })}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '16px' }}>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Address</label>
+                      <textarea
+                        rows="2"
+                        placeholder="Enter Address"
+                        value={dpbossContactData.address || ''}
+                        onChange={(e) => setDpbossContactData({ ...dpbossContactData, address: e.target.value })}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem' }}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={dpbossContactLoading}
+                      style={{ backgroundColor: '#0B1E4D', color: '#FFD700', border: 'none', borderRadius: '6px', padding: '10px 24px', fontSize: '0.88rem', fontWeight: '700', cursor: 'pointer' }}
+                    >
+                      {dpbossContactLoading ? 'Saving...' : 'Save DPBoss 567 Contact'}
                     </button>
                   </form>
                 </div>

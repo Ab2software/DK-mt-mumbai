@@ -98,14 +98,21 @@ router.get('/app-info', async (req, res) => {
     const [contacts] = await db.query('SELECT id, app_key, mobile, wp_mobile, wp_mobile_sara, email FROM contact_detail ORDER BY id ASC');
     const appName = 'Bharat Matka';
 
-    const contactInfo = contacts.find(r => r.app_key === 'bharat_matka') || contacts.find(r => r.app_key !== 'sara567') || {};
+    const contactInfo = contacts.find(r => r.app_key === 'bharat_matka') || contacts.find(r => r.app_key !== 'sara567' && r.app_key !== 'dpboss') || {};
     const saraRow = contacts.find(r => r.app_key === 'sara567') || {};
+    const dpbossRow = contacts.find(r => r.app_key === 'dpboss') || {};
     const wpNum = contactInfo.wp_mobile || contactInfo.mobile || '';
     const wpNumSara = saraRow.wp_mobile || saraRow.mobile || wpNum;
+    const wpNumDpboss = dpbossRow.wp_mobile || dpbossRow.mobile || wpNum;
     const saraContactObj = {
       mobile: saraRow.mobile || contactInfo.mobile || '',
       wp_mobile: wpNumSara,
       email: saraRow.email || contactInfo.email || 'support@saraquiz.com'
+    };
+    const dpbossContactObj = {
+      mobile: dpbossRow.mobile || contactInfo.mobile || '',
+      wp_mobile: wpNumDpboss,
+      email: dpbossRow.email || contactInfo.email || 'support@dpboss567.com'
     };
     
     let mpinStatus = '1';
@@ -140,6 +147,7 @@ router.get('/app-info', async (req, res) => {
         wp_mobile: wpNum,
         wp_mobile_sara: wpNumSara,
         sara_contact: saraContactObj,
+        dpboss_contact: dpbossContactObj,
         email: contactInfo.email || 'support@saraquiz.com',
         mpin_status: mpinStatus,
         slider_status: sliderStatus,

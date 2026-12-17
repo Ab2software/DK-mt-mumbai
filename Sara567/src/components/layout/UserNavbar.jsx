@@ -18,12 +18,16 @@ const UserNavbar = ({ onOpenSidebar, wallet = '0', themeColor = 'blue', onThemeC
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: '0 16px',
+      gap: '8px',
+      padding: '0 10px',
+      boxSizing: 'border-box',
+      maxWidth: '100vw',
+      overflow: 'hidden',
       zIndex: 1000,
       boxShadow: '0 4px 18px rgba(230, 0, 0, 0.28)'
     }}>
       {/* Left: Hamburger Menu & Brand Logo */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 auto', minWidth: 0, overflow: 'hidden' }}>
         <button
           type="button"
           onClick={onOpenSidebar}
@@ -32,27 +36,28 @@ const UserNavbar = ({ onOpenSidebar, wallet = '0', themeColor = 'blue', onThemeC
             background: 'rgba(255, 255, 255, 0.15)',
             border: '1px solid rgba(255, 255, 255, 0.25)',
             cursor: 'pointer',
-            padding: '8px',
+            padding: '7px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: '10px',
             transition: 'all 0.2s',
             outline: 'none',
-            color: '#ffffff'
+            color: '#ffffff',
+            flexShrink: 0
           }}
         >
-          <Menu size={22} />
+          <Menu size={20} />
         </button>
 
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', minWidth: 0 }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '7px', textDecoration: 'none', minWidth: 0, overflow: 'hidden' }}>
           <img
             src="/img/logo.png"
             alt={`${appName} Logo`}
             style={{
-              height: '40px',
-              width: '40px',
-              borderRadius: '10px',
+              height: '34px',
+              width: '34px',
+              borderRadius: '9px',
               objectFit: 'cover',
               border: '1.5px solid rgba(255, 255, 255, 0.65)',
               boxShadow: '0 3px 10px rgba(0, 0, 0, 0.22)',
@@ -65,10 +70,12 @@ const UserNavbar = ({ onOpenSidebar, wallet = '0', themeColor = 'blue', onThemeC
           />
           <span style={{
             color: '#ffffff',
-            fontSize: '1.12rem',
+            fontSize: 'clamp(0.88rem, 3.6vw, 1.08rem)',
             fontWeight: '800',
             letterSpacing: '-0.02em',
             whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             textShadow: '0 1px 3px rgba(0, 0, 0, 0.2)'
           }}>
             {appName}
@@ -77,27 +84,28 @@ const UserNavbar = ({ onOpenSidebar, wallet = '0', themeColor = 'blue', onThemeC
       </div>
 
       {/* Right: Quick Action Buttons & Balance Chip */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
         <Link
           to="/add-fund"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '5px',
-            height: '36px',
-            padding: '0 13px',
+            gap: '4px',
+            height: '32px',
+            padding: '0 10px',
             borderRadius: '50px',
             background: '#ffffff',
             color: '#D90000',
-            fontSize: '0.82rem',
+            fontSize: '0.75rem',
             fontWeight: '800',
             textDecoration: 'none',
+            whiteSpace: 'nowrap',
             boxShadow: '0 3px 10px rgba(0, 0, 0, 0.18)',
             boxSizing: 'border-box'
           }}
         >
-          <PlusCircle size={16} />
+          <PlusCircle size={14} />
           <span>Deposit</span>
         </Link>
 
@@ -107,21 +115,22 @@ const UserNavbar = ({ onOpenSidebar, wallet = '0', themeColor = 'blue', onThemeC
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '6px',
-            height: '36px',
-            padding: '0 14px',
+            gap: '5px',
+            height: '32px',
+            padding: '0 10px',
             borderRadius: '50px',
             backgroundColor: 'rgba(255, 255, 255, 0.2)',
             border: '1px solid rgba(255, 255, 255, 0.35)',
             color: '#ffffff',
-            fontSize: '0.88rem',
+            fontSize: '0.78rem',
             fontWeight: '800',
             textDecoration: 'none',
+            whiteSpace: 'nowrap',
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.15)',
             boxSizing: 'border-box'
           }}
         >
-          <Wallet size={16} style={{ color: '#FCD34D' }} />
+          <Wallet size={14} style={{ color: '#FCD34D', flexShrink: 0 }} />
           <span>₹ {wallet}</span>
         </Link>
       </div>

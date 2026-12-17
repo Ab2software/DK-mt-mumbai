@@ -31,8 +31,9 @@ exports.getWalletInfo = async (req, res) => {
 
     try { await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT ''"); } catch (e) {}
     const [contacts] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
-    const contact = contacts.find(r => r.app_key === 'bharat_matka') || contacts.find(r => r.app_key !== 'sara567') || { mobile: '', wp_mobile: '' };
+    const contact = contacts.find(r => r.app_key === 'bharat_matka') || contacts.find(r => r.app_key !== 'sara567' && r.app_key !== 'dpboss') || { mobile: '', wp_mobile: '' };
     const saraContact = contacts.find(r => r.app_key === 'sara567') || {};
+    const dpbossContact = contacts.find(r => r.app_key === 'dpboss') || {};
 
     const [settings] = await db.query('SELECT * FROM admin_settings LIMIT 1');
     const setting = settings[0] || {};
@@ -66,6 +67,8 @@ exports.getWalletInfo = async (req, res) => {
       admin_wp: contact.wp_mobile,
       admin_mobile_sara: saraContact.mobile || contact.mobile || '',
       admin_wp_sara: saraContact.wp_mobile || contact.wp_mobile_sara || contact.wp_mobile || '',
+      admin_mobile_dpboss: dpbossContact.mobile || contact.mobile || '',
+      admin_wp_dpboss: dpbossContact.wp_mobile || contact.wp_mobile || '',
       upi_name: setting.upi_name || 'Bharat Matka',
       upi_payment_id: setting.upi_payment_id || setting.payment_upi_id || '',
       payment_upi_id: setting.upi_payment_id || setting.payment_upi_id || '',

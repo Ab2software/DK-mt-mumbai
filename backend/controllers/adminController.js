@@ -1590,15 +1590,16 @@ exports.getSettings = async (req, res) => {
     const [contactRows] = await db.query('SELECT * FROM contact_detail ORDER BY id ASC');
     let contact = contactRows.find(r => r.app_key === 'bharat_matka');
     if (!contact) {
-      contact = contactRows.find(r => !r.app_key || r.app_key === '') || contactRows.find(r => r.app_key !== 'sara567') || {};
+      contact = contactRows.find(r => !r.app_key || r.app_key === '') || contactRows.find(r => r.app_key !== 'sara567' && r.app_key !== 'dpboss') || {};
       if (contact.id) {
         try { await db.query("UPDATE contact_detail SET app_key = 'bharat_matka' WHERE id = ?", [contact.id]); } catch (e) {}
       }
     }
     const sara_contact = contactRows.find(r => r.app_key === 'sara567') || {};
+    const dpboss_contact = contactRows.find(r => r.app_key === 'dpboss') || {};
     const [daysRows] = await db.query("SELECT name FROM withdraw_limit_days WHERE role = 'Days' AND status = 1");
     const withdraw_days = daysRows.map(r => r.name);
-    return res.json({ success: '1', settings: settings || {}, contact: contact || {}, sara_contact: sara_contact || {}, withdraw_days });
+    return res.json({ success: '1', settings: settings || {}, contact: contact || {}, sara_contact: sara_contact || {}, dpboss_contact: dpboss_contact || {}, withdraw_days });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ success: '0', error: err.message });
@@ -1868,8 +1869,10 @@ exports.updateContact = async (req, res) => {
       await db.query("ALTER TABLE contact_detail ADD COLUMN app_key VARCHAR(50) DEFAULT 'bharat_matka'");
     } catch (addAppKeyErr) { }
 
-    const isSara = String(target_app || '').toLowerCase() === 'sara567';
-    const targetApp = isSara ? 'sara567' : 'bharat_matka';
+    const rawApp = String(target_app || '').toLowerCase();
+    const isSara = rawApp === 'sara567';
+    const isDpboss = rawApp === 'dpboss' || rawApp === 'dpboss567';
+    const targetApp = isSara ? 'sara567' : (isDpboss ? 'dpboss' : 'bharat_matka');
     const cleanWp = String(wp_mobile || '').trim();
     const cleanMobile = String(mobile || '').trim();
 
@@ -1950,7 +1953,7 @@ exports.updateContact = async (req, res) => {
 
     return res.json({
       success: '1',
-      msg: isSara ? 'Sara 567 Contact Details updated successfully' : 'Bharat Matka Contact Details updated successfully'
+      msg: isSara ? 'Sara 567 Contact Details updated successfully' : (isDpboss ? 'DPBoss 567 Contact Details updated successfully' : 'Bharat Matka Contact Details updated successfully')
     });
   } catch (err) {
     console.error(err);

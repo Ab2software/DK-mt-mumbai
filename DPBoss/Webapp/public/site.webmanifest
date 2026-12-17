@@ -1,0 +1,17 @@
+{
+  "name": "DPBoss 567 - Official Satta Matka App",
+  "short_name": "DPBoss 567",
+  "description": "DPBoss 567 (dpboss567) — Play Online Matka & Check Live Kalyan, Milan, Sridevi Results & Charts",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EB008B",
+  "theme_color": "#EB008B",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/img/favicon-48x48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "/img/favicon-96x96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "/img/favicon-144x144.png", "sizes": "144x144", "type": "image/png" },
+    { "src": "/img/favicon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/img/favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
