@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matka Result API Provider | 1-Month Free API Key &amp; Postman Docs</title>
+  <meta name="description" content="Register for a free 1-month Matka Result API Key. Fetch live market results, market timings, Jodi &amp; Panel charts with Postman-style interactive API documentation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">RESULT API</span>
+      <span>Matka Result API Provider</span>
+    </div>
+    <div class="nav-actions">
+      <a href="#postmanDocs" class="btn btn-outline btn-sm"><i class="fa-solid fa-book"></i> API Docs</a>
+      <button type="button" id="topLogoutBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="logoutUser()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO + REGISTER / LOGIN SECTION -->
+    <section class="hero" id="authHeroSection">
+      <div>
+        <h1>Fast Live <span>Matka Result API</span> for Websites &amp; Apps</h1>
+        <p>
+          Get instant access to live market results, open/close market timings, date-wise history, and full Jodi &amp; Panel charts. Register in 10 seconds to get your <strong>1-Month Free API Key</strong>.
+        </p>
+        <div class="trial-pills">
+          <span class="pill"><i class="fa-solid fa-gift" style="color:#34d399;"></i> 1 Month Free Trial</span>
+          <span class="pill"><i class="fa-solid fa-bolt" style="color:#f59e0b;"></i> Real-Time JSON</span>
+          <span class="pill"><i class="fa-solid fa-key" style="color:#ff6c37;"></i> Header / Query Key Auth</span>
+          <span class="pill"><i class="fa-solid fa-filter" style="color:#60a5fa;"></i> Date, Game &amp; Status Filters</span>
+        </div>
+      </div>
+
+      <div class="auth-card" id="authCard">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register (1-Month Free)</button>
+          <button type="button" class="auth-tab" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+        </div>
+
+        <div id="authAlert" class="alert"></div>
+
+        <!-- Register Form -->
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-row">
+            <label>Full Name *</label>
+            <input type="text" id="regName" class="input" placeholder="e.g. Rahul Sharma" required>
+          </div>
+          <div class="form-row">
+            <label>Email Address *</label>
+            <input type="email" id="regEmail" class="input" placeholder="you@example.com" required>
+          </div>
+          <div class="form-row">
+            <label>Mobile / WhatsApp No.</label>
+            <input type="text" id="regPhone" class="input" placeholder="e.g. 9876543210">
+          </div>
+          <div class="form-row">
+            <label>Password (min 6 chars) *</label>
+            <input type="password" id="regPassword" class="input" placeholder="Create password" minlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="regSubmitBtn">
+            <i class="fa-solid fa-key"></i> Generate Free API Key
+          </button>
+        </form>
+
+        <!-- Login Form -->
+        <form id="loginForm" style="display:none;" onsubmit="handleLogin(event)">
+          <div class="form-row">
+            <label>Email Address *</label>
+            <input type="email" id="loginEmail" class="input" placeholder="you@example.com" required>
+          </div>
+          <div class="form-row">
+            <label>Password *</label>
+            <input type="password" id="loginPassword" class="input" placeholder="Enter password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="loginSubmitBtn">
+            <i class="fa-solid fa-right-to-bracket"></i> Login to Dashboard
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- USER DASHBOARD (SHOWN AFTER REGISTER / LOGIN) -->
+    <section class="dashboard-card" id="userDashboard" style="display:none;">
+      <div class="dash-header">
+        <div>
+          <h2 style="font-size:1.3rem; font-weight:800;">Welcome, <span id="dashUserName">Developer</span></h2>
+          <p style="color:var(--muted); font-size:0.86rem;" id="dashUserEmail"></p>
+        </div>
+        <span class="status-badge status-active" id="dashPlanBadge">1 Month Free Trial • Active</span>
+      </div>
+
+      <div class="dash-stats">
+        <div class="stat-box">
+          <small>Plan Validity</small>
+          <strong id="dashDaysRemaining">30 Days Left</strong>
+        </div>
+        <div class="stat-box">
+          <small>Expires On</small>
+          <strong id="dashExpiresAt">-</strong>
+        </div>
+        <div class="stat-box">
+          <small>Total API Calls</small>
+          <strong id="dashRequestsCount">0</strong>
+        </div>
+        <div class="stat-box">
+          <small>Base API URL</small>
+          <strong id="dashBaseUrl" style="font-size:0.9rem; font-family:var(--mono);">http://localhost:5002</strong>
+        </div>
+      </div>
+
+      <label style="display:block; font-size:0.78rem; color:var(--muted); margin-bottom:6px; font-weight:700;">
+        YOUR LIVE API KEY (Pass in header <code>x-api-key</code> or query <code>?api_key=...</code>)
+      </label>
+      <div class="apikey-bar">
+        <code class="apikey-code" id="dashApiKey">rapi_...</code>
+        <button type="button" class="btn btn-success btn-sm" onclick="copyApiKey()">
+          <i class="fa-regular fa-copy"></i> Copy Key
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="regenerateApiKey()">
+          <i class="fa-solid fa-rotate"></i> Regenerate
+        </button>
+      </div>
+
+      <div class="renew-banner" id="dashRenewBanner">
+        <div>
+          <strong><i class="fa-solid fa-triangle-exclamation"></i> Plan Expired!</strong>
+          <span>Your 1-month free API key has expired. Please renew your plan to continue API requests.</span>
+        </div>
+        <span style="font-weight:800; color:#fff;">Contact Admin to Renew Plan</span>
+      </div>
+    </section>
+
+    <!-- POSTMAN-STYLE INTERACTIVE API DOCUMENTATION -->
+    <section id="postmanDocs">
+      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.35rem; font-weight:800;"><i class="fa-solid fa-terminal" style="color:var(--accent);"></i> Interactive API Documentation (Postman Style)</h2>
+          <p style="color:var(--muted); font-size:0.86rem;">Select any endpoint, enter filters or your API key, and click <strong>Send Request</strong> to test live JSON output.</p>
+        </div>
+      </div>
+
+      <div class="postman-grid">
+        <aside class="pm-sidebar">
+          <div class="pm-sidebar-head">
+            <span>Endpoints (8)</span>
+            <span style="font-size:0.72rem; color:var(--muted);">REST / JSON</span>
+          </div>
+          <div class="pm-endpoint-list" id="endpointList"></div>
+        </aside>
+
+        <div class="pm-main">
+          <h3 id="pmTitle" style="font-size:1.15rem; font-weight:800; margin-bottom:4px;">Today's Market Results</h3>
+          <p id="pmDesc" style="color:var(--muted); font-size:0.86rem;"></p>
+
+          <div class="pm-url-bar">
+            <div class="pm-method-box">GET</div>
+            <input type="text" id="pmUrlInput" class="input pm-url-input" readonly>
+            <button type="button" class="btn btn-primary" id="pmSendBtn" onclick="sendPostmanRequest()">
+              <i class="fa-solid fa-paper-plane"></i> Send Request
+            </button>
+          </div>
+
+          <div class="pm-tabs">
+            <button type="button" class="pm-tab active" onclick="switchPmTab('params', this)">Params &amp; Filters</button>
+            <button type="button" class="pm-tab" onclick="switchPmTab('headers', this)">Headers</button>
+            <button type="button" class="pm-tab" onclick="switchPmTab('code', this)">Code Snippets</button>
+          </div>
+
+          <div id="pmTabParams">
+            <table class="param-table">
+              <thead>
+                <tr><th>Parameter</th><th>Type</th><th>Value (Editable)</th><th>Description</th></tr>
+              </thead>
+              <tbody id="pmParamsBody"></tbody>
+            </table>
+          </div>
+
+          <div id="pmTabHeaders" style="display:none;">
+            <table class="param-table">
+              <thead>
+                <tr><th>Header Key</th><th>Value</th><th>Required</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>x-api-key</code></td>
+                  <td><input type="text" id="pmHeaderApiKey" class="input" placeholder="Paste your rapi_... API Key" oninput="syncUrlAndCode()"></td>
+                  <td>Yes (1-Month Free Key)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="pmTabCode" style="display:none;">
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="setCodeLang('curl')">cURL</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="setCodeLang('fetch')">JS Fetch</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="setCodeLang('axios')">Node Axios</button>
+            </div>
+            <pre class="code-block" id="pmCodeSnippet"></pre>
+          </div>
+
+          <div class="resp-meta">
+            <strong>Response Body (JSON)</strong>
+            <span id="pmRespStatus">Click "Send Request" to inspect live response</span>
+          </div>
+          <pre class="code-block" id="pmRespOutput">{
+  "info": "Select an endpoint and click Send Request"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

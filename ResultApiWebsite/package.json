@@ -1,0 +1,9 @@
+{
+  "name": "result-api-website",
+  "version": "1.0.0",
+  "description": "Developer Portal & Postman-style API Documentation for Matka Result API",
+  "scripts": {
+    "start": "npx serve . -p 5176",
+    "dev": "npx serve . -p 5176"
+  }
+}

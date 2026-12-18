@@ -27,6 +27,7 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config({ path: path.join(__dirname, '..', 'backend', '.env') });
 
 const resultRoutes = require('./routes/resultRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 const PORT = process.env.RESULT_API_PORT || process.env.PORT || 5002;
@@ -38,6 +39,12 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Serve ResultApiWebsite developer portal at /portal
+const portalDir = path.join(__dirname, '..', 'ResultApiWebsite');
+if (fs.existsSync(portalDir)) {
+  app.use('/portal', express.static(portalDir));
+}
+
 // Health Check
 app.get('/health', (req, res) => {
   res.json({
@@ -47,6 +54,10 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+// Developer Auth & API Key Management Routes
+app.use('/api/auth', authRoutes);
+app.use('/auth', authRoutes);
 
 // Mount Public Result Routes at multiple paths for developer convenience
 app.use('/api/results', resultRoutes);
