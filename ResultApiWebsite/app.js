@@ -208,23 +208,14 @@ function renderUserDashboard(user) {
   document.getElementById('dashUserEmail').textContent = `${user.email}${user.phone ? ' • ' + user.phone : ''}`;
   document.getElementById('dashApiKey').textContent = user.api_key;
   document.getElementById('dashRequestsCount').textContent = user.requests_count ?? 0;
-  document.getElementById('dashExpiresAt').textContent = new Date(user.expires_at).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric'
-  });
 
   const badge = document.getElementById('dashPlanBadge');
   const renewBanner = document.getElementById('dashRenewBanner');
-  if (user.is_expired) {
-    badge.className = 'status-badge status-expired';
-    badge.textContent = `${user.plan_name} • Expired`;
-    document.getElementById('dashDaysRemaining').textContent = '0 Days (Expired)';
-    renewBanner.style.display = 'flex';
-  } else {
-    badge.className = 'status-badge status-active';
-    badge.textContent = `${user.plan_name} • Active`;
-    document.getElementById('dashDaysRemaining').textContent = `${user.days_remaining} Days Left`;
-    renewBanner.style.display = 'none';
-  }
+  badge.className = 'status-badge status-active';
+  badge.textContent = 'Free API • Active';
+  document.getElementById('dashDaysRemaining').textContent = '100% Free API';
+  document.getElementById('dashExpiresAt').textContent = 'Active';
+  renewBanner.style.display = 'none';
 
   document.getElementById('pmHeaderApiKey').value = user.api_key;
   syncUrlAndCode();

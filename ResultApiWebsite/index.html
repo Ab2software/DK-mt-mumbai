@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Matka Result API Provider | 1-Month Free API Key &amp; Postman Docs</title>
-  <meta name="description" content="Register for a free 1-month Matka Result API Key. Fetch live market results, market timings, Jodi &amp; Panel charts with Postman-style interactive API documentation.">
+  <title>Matka Result API Provider | Free API Key &amp; Postman Docs</title>
+  <meta name="description" content="Register for a Free Matka Result API Key. Fetch live market results, market timings, Jodi &amp; Panel charts with Postman-style interactive API documentation.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -32,10 +32,10 @@
       <div>
         <h1>Fast Live <span>Matka Result API</span> for Websites &amp; Apps</h1>
         <p>
-          Get instant access to live market results, open/close market timings, date-wise history, and full Jodi &amp; Panel charts. Register in 10 seconds to get your <strong>1-Month Free API Key</strong>.
+          Get instant access to live market results, open/close market timings, date-wise history, and full Jodi &amp; Panel charts. Register in 10 seconds to get your <strong>Free API Key</strong>.
         </p>
         <div class="trial-pills">
-          <span class="pill"><i class="fa-solid fa-gift" style="color:#34d399;"></i> 1 Month Free Trial</span>
+          <span class="pill"><i class="fa-solid fa-gift" style="color:#34d399;"></i> 100% Free API</span>
           <span class="pill"><i class="fa-solid fa-bolt" style="color:#f59e0b;"></i> Real-Time JSON</span>
           <span class="pill"><i class="fa-solid fa-key" style="color:#ff6c37;"></i> Header / Query Key Auth</span>
           <span class="pill"><i class="fa-solid fa-filter" style="color:#60a5fa;"></i> Date, Game &amp; Status Filters</span>
@@ -44,7 +44,7 @@
 
       <div class="auth-card" id="authCard">
         <div class="auth-tabs">
-          <button type="button" class="auth-tab active" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register (1-Month Free)</button>
+          <button type="button" class="auth-tab active" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register (Free API)</button>
           <button type="button" class="auth-tab" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
         </div>
 
@@ -97,17 +97,17 @@
           <h2 style="font-size:1.3rem; font-weight:800;">Welcome, <span id="dashUserName">Developer</span></h2>
           <p style="color:var(--muted); font-size:0.86rem;" id="dashUserEmail"></p>
         </div>
-        <span class="status-badge status-active" id="dashPlanBadge">1 Month Free Trial • Active</span>
+        <span class="status-badge status-active" id="dashPlanBadge">Free API • Active</span>
       </div>
 
       <div class="dash-stats">
         <div class="stat-box">
-          <small>Plan Validity</small>
-          <strong id="dashDaysRemaining">30 Days Left</strong>
+          <small>Plan Type</small>
+          <strong id="dashDaysRemaining">100% Free API</strong>
         </div>
         <div class="stat-box">
-          <small>Expires On</small>
-          <strong id="dashExpiresAt">-</strong>
+          <small>Access Status</small>
+          <strong id="dashExpiresAt">Active</strong>
         </div>
         <div class="stat-box">
           <small>Total API Calls</small>
@@ -135,7 +135,7 @@
       <div class="renew-banner" id="dashRenewBanner">
         <div>
           <strong><i class="fa-solid fa-triangle-exclamation"></i> Plan Expired!</strong>
-          <span>Your 1-month free API key has expired. Please renew your plan to continue API requests.</span>
+          <span>Your API key is currently inactive. Please contact admin.</span>
         </div>
         <span style="font-weight:800; color:#fff;">Contact Admin to Renew Plan</span>
       </div>
@@ -195,7 +195,7 @@
                 <tr>
                   <td><code>x-api-key</code></td>
                   <td><input type="text" id="pmHeaderApiKey" class="input" placeholder="Paste your rapi_... API Key" oninput="syncUrlAndCode()"></td>
-                  <td>Yes (1-Month Free Key)</td>
+                  <td>Yes (Free API Key)</td>
                 </tr>
               </tbody>
             </table>

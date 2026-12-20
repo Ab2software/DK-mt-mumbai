@@ -93,11 +93,11 @@ exports.register = async (req, res) => {
 
     const apiKey = `rapi_${crypto.randomBytes(20).toString('hex')}`;
     const passwordHash = hashPassword(password);
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 1 Month (30 days) free trial
+    const expiresAt = new Date(Date.now() + 3650 * 24 * 60 * 60 * 1000);
 
     const [result] = await db.query(
       `INSERT INTO ResultApiUser (name, email, phone, password_hash, api_key, plan_name, plan_status, expires_at)
-       VALUES (?, ?, ?, ?, ?, '1 Month Free Trial', 'active', ?)`,
+       VALUES (?, ?, ?, ?, ?, 'Free API', 'active', ?)`,
       [cleanName, cleanEmail, cleanPhone, passwordHash, apiKey, expiresAt]
     );
 
@@ -107,7 +107,7 @@ exports.register = async (req, res) => {
 
     return res.status(201).json({
       success: '1',
-      msg: 'Account created! Your 1-Month Free API Key is ready.',
+      msg: 'Account created! Your Free API Key is ready.',
       token,
       user
     });

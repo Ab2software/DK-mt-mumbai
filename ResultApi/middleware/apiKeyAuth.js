@@ -24,7 +24,7 @@ module.exports = async function apiKeyAuth(req, res, next) {
       return res.status(401).json({
         success: '0',
         code: 'API_KEY_REQUIRED',
-        msg: 'API key is required. Pass x-api-key header or ?api_key=YOUR_KEY. Register for a free 1-month API key on the developer portal.'
+        msg: 'API key is required. Pass x-api-key header or ?api_key=YOUR_KEY. Register for a Free API key on the developer portal.'
       });
     }
 
