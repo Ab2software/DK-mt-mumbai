@@ -7,4 +7,4 @@ Allow: /
 User-agent: Googlebot-Image
 Allow: /
 
-Sitemap: https://dpboss567.com/sitemap.xml
+Sitemap: https://dpboss567.in/sitemap.xml

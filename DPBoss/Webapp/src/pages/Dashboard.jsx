@@ -223,9 +223,10 @@ const Dashboard = () => {
       {/* Quick Action Colored Cards Grid */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-        gap: '12px',
-        marginBottom: '24px'
+        gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))',
+        gap: '10px',
+        width: '100%',
+        marginBottom: '20px'
       }}>
         <Link
           to="/add-fund"

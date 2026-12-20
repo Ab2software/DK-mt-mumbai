@@ -125,10 +125,7 @@ let currentFilter = 'all';
 let searchQuery = '';
 
 function getFrontendAppOrigin() {
-  if (typeof window === 'undefined') return 'https://dpboss567.onrender.com';
-  const host = window.location.hostname || '';
-  if (host === 'localhost' || host === '127.0.0.1') return 'http://localhost:5173';
-  return 'https://dpboss567.onrender.com';
+  return 'https://dpboss-webapp.onrender.com';
 }
 
 async function resolveWorkingApkUrl() {
@@ -201,7 +198,7 @@ function updateDomainBanner() {
     if (host && host !== 'localhost' && host !== '127.0.0.1') {
       domainEl.textContent = `www.${host.replace(/^www\./, '')}`;
     } else {
-      domainEl.textContent = 'www.dpboss567.com';
+      domainEl.textContent = 'www.dpboss567.in';
     }
   }
 }

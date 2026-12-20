@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   Home,
@@ -48,17 +49,16 @@ const SidebarDrawer = ({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <>
       {/* Backdrop overlay */}
       <div
         onClick={onClose}
         style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
+          inset: 0,
+          width: '100vw',
+          height: '100dvh',
           backgroundColor: 'rgba(0, 0, 0, 0.7)',
           backdropFilter: 'blur(6px)',
           WebkitBackdropFilter: 'blur(6px)',
@@ -74,10 +74,11 @@ const SidebarDrawer = ({
           top: 0,
           left: 0,
           bottom: 0,
-          height: '100%',
+          height: '100dvh',
           maxHeight: '100dvh',
-          width: '295px',
-          maxWidth: '85vw',
+          width: '285px',
+          maxWidth: '84vw',
+          boxSizing: 'border-box',
           backgroundColor: '#ffffff',
           borderRight: '1px solid #e2e8f0',
           boxShadow: '8px 0 35px rgba(0, 30, 80, 0.15)',
@@ -337,7 +338,8 @@ const SidebarDrawer = ({
           border-radius: 4px;
         }
       `}</style>
-    </>
+    </>,
+    document.body
   );
 };
 

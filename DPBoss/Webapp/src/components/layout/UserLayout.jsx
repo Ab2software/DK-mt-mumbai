@@ -248,6 +248,9 @@ const UserLayout = ({ children, setAuth }) => {
   return (
     <div className={`app-theme-${themeColor}`} style={{
       minHeight: '100vh',
+      width: '100%',
+      maxWidth: '100vw',
+      boxSizing: 'border-box',
       backgroundColor: 'var(--app-bg, #FCE4B8)',
       display: 'flex',
       flexDirection: 'column',
