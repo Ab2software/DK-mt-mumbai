@@ -184,10 +184,18 @@ async function trackSiteEvent(eventType) {
       referrer: document.referrer || ''
     });
     if (eventType === 'download_click' && navigator.sendBeacon) {
-      navigator.sendBeacon(`${activeApiBase}/analytics/track`, payload);
+      const beaconTarget = activeApiBase.includes('backend-mt-dk.onrender.com') || activeApiBase.includes('localhost')
+        ? activeApiBase
+        : 'https://backend-mt-dk.onrender.com/api';
+      navigator.sendBeacon(`${beaconTarget}/analytics/track`, payload);
       return;
     }
-    for (const base of CANDIDATE_API_BASES) {
+    const bases = [...new Set([
+      ...(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? ['http://localhost:5001/api'] : []),
+      'https://backend-mt-dk.onrender.com/api',
+      ...CANDIDATE_API_BASES
+    ])];
+    for (const base of bases) {
       try {
         const res = await fetch(`${base}/analytics/track`, {
           method: 'POST',
@@ -195,7 +203,7 @@ async function trackSiteEvent(eventType) {
           body: payload,
           keepalive: true
         });
-        if (res.ok) {
+        if (await isValidJsonResponse(res)) {
           activeApiBase = base;
           break;
         }
