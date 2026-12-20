@@ -145,9 +145,12 @@ app.use('/api/chat', chatRoutes);
 app.post('/imb/webhook.php', paymentController.handleWebhook);
 app.post('/imb/webhook', paymentController.handleWebhook);
 
-// Mount Public Declared Result API
+// Mount Public Declared Result API & Developer Auth
 try {
   const resultRoutes = require('../ResultApi/routes/resultRoutes');
+  const resultAuthRoutes = require('../ResultApi/routes/authRoutes');
+  app.use('/api/auth', resultAuthRoutes);
+  app.use('/api/result-auth', resultAuthRoutes);
   app.use('/api/results', resultRoutes);
   app.use('/ResultApi', resultRoutes);
 } catch (e) {

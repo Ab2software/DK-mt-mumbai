@@ -1,10 +1,12 @@
 const API_BASE = (() => {
-  if (typeof window === 'undefined') return 'http://localhost:5002';
+  if (typeof window === 'undefined') return 'https://backend-mt-dk.onrender.com';
   const { hostname, port, origin } = window.location;
-  if (port === '5002') return origin;
-  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:5002';
-  return origin;
+  if (port === '5002' || port === '5001') return origin;
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:5001';
+  return 'https://backend-mt-dk.onrender.com';
 })();
+
+const RESULT_API_PREFIX = '/api/results';
 
 const ENDPOINTS = [
   {
@@ -123,7 +125,7 @@ function trackResultApiEvent(eventType) {
 document.addEventListener('DOMContentLoaded', () => {
   trackResultApiEvent('visit');
   const baseEl = document.getElementById('dashBaseUrl');
-  if (baseEl) baseEl.textContent = API_BASE;
+  if (baseEl) baseEl.textContent = `${API_BASE}${RESULT_API_PREFIX}`;
   renderEndpointList();
   selectEndpoint(ENDPOINTS[0].id);
   checkExistingSession();
@@ -343,7 +345,7 @@ function buildFinalUrl() {
     .filter(q => String(q.value || '').trim() !== '')
     .map(q => `${encodeURIComponent(q.key)}=${encodeURIComponent(q.value.trim())}`)
     .join('&');
-  return `${API_BASE}${finalPath}${qs ? '?' + qs : ''}`;
+  return `${API_BASE}${RESULT_API_PREFIX}${finalPath}${qs ? '?' + qs : ''}`;
 }
 
 function syncUrlAndCode() {
