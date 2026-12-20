@@ -432,6 +432,20 @@ const AdminDashboard = ({ setAdminAuth }) => {
   const [dpbossContactMsg, setDpbossContactMsg] = useState('');
   const [dpbossContactError, setDpbossContactError] = useState('');
 
+  // Website & App Traffic Analytics State
+  const [analyticsWebsite, setAnalyticsWebsite] = useState('all');
+  const [analyticsPeriod, setAnalyticsPeriod] = useState('daily');
+  const [analyticsData, setAnalyticsData] = useState({
+    summary: { visits: 0, unique_visitors: 0, download_clicks: 0, app_installs: 0, registrations: 0 },
+    timeline: [],
+    by_website: []
+  });
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+
+  // Result API Website Users State
+  const [resultApiUsers, setResultApiUsers] = useState([]);
+  const [resultApiUsersLoading, setResultApiUsersLoading] = useState(false);
+
   const [howToPlayContent, setHowToPlayContent] = useState('');
   const [howToPlayLoading, setHowToPlayLoading] = useState(false);
   const [howToPlayMsg, setHowToPlayMsg] = useState('');
@@ -1256,6 +1270,50 @@ const AdminDashboard = ({ setAdminAuth }) => {
       console.error(err);
     } finally {
       setSettingsLoading(false);
+    }
+  };
+
+  const fetchWebsiteAnalytics = async (site = analyticsWebsite, per = analyticsPeriod) => {
+    setAnalyticsLoading(true);
+    try {
+      const res = await api.get(`/admin/analytics?website=${encodeURIComponent(site)}&period=${encodeURIComponent(per)}`, getHeaders());
+      if (res.data?.success === '1') {
+        setAnalyticsData({
+          summary: res.data.summary || { visits: 0, unique_visitors: 0, download_clicks: 0, app_installs: 0, registrations: 0 },
+          timeline: Array.isArray(res.data.timeline) ? res.data.timeline : [],
+          by_website: Array.isArray(res.data.by_website) ? res.data.by_website : []
+        });
+      }
+    } catch (err) {
+      console.error('Error fetching analytics:', err);
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  };
+
+  const fetchResultApiUsers = async () => {
+    setResultApiUsersLoading(true);
+    try {
+      const res = await api.get('/admin/result-api-users', getHeaders());
+      if (res.data?.success === '1') {
+        setResultApiUsers(Array.isArray(res.data.data) ? res.data.data : []);
+      }
+    } catch (err) {
+      console.error('Error fetching Result API users:', err);
+    } finally {
+      setResultApiUsersLoading(false);
+    }
+  };
+
+  const handleToggleResultApiUserStatus = async (userRow) => {
+    const nextStatus = userRow.plan_status === 'active' ? 'expired' : 'active';
+    try {
+      const res = await api.post('/admin/result-api-users/toggle-status', { id: userRow.id, status: nextStatus }, getHeaders());
+      if (res.data?.success === '1') {
+        fetchResultApiUsers();
+      }
+    } catch (err) {
+      console.error('Error updating Result API user status:', err);
     }
   };
 
@@ -2159,6 +2217,10 @@ const AdminDashboard = ({ setAdminAuth }) => {
       fetchSliders();
     } else if (activeTab === 'website_slider') {
       fetchWebsiteSliders();
+    } else if (activeTab === 'analytics') {
+      fetchWebsiteAnalytics(analyticsWebsite, analyticsPeriod);
+    } else if (activeTab === 'result_api_users') {
+      fetchResultApiUsers();
     } else if (activeTab === 'deposits') {
       fetchFundRequests();
     } else if (activeTab === 'withdrawals') {
@@ -3102,6 +3164,26 @@ const AdminDashboard = ({ setAdminAuth }) => {
                   <MessageSquare size={18} style={{ flexShrink: 0, color: activeTab === 'support_chat' ? '#25D366' : '#a6b0cf' }} />
                 </div>
                 {(!isDesktopSidebarCollapsed || isMobile) && <span style={{ whiteSpace: 'nowrap' }}>WhatsApp Support</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Website & App Traffic Analytics */}
+          <div onClick={() => handleTabClick('analytics')} style={sidebarItemStyle(activeTab === 'analytics')}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                <TrendingUp size={18} style={{ flexShrink: 0, color: activeTab === 'analytics' ? '#f1673e' : '#a6b0cf' }} />
+                {(!isDesktopSidebarCollapsed || isMobile) && <span style={{ whiteSpace: 'nowrap' }}>Website Analytics</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Result Website Users List */}
+          <div onClick={() => handleTabClick('result_api_users')} style={sidebarItemStyle(activeTab === 'result_api_users')}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                <Users size={18} style={{ flexShrink: 0, color: activeTab === 'result_api_users' ? '#f1673e' : '#a6b0cf' }} />
+                {(!isDesktopSidebarCollapsed || isMobile) && <span style={{ whiteSpace: 'nowrap' }}>Result Website Users</span>}
               </div>
             </div>
           </div>
@@ -8205,6 +8287,341 @@ const AdminDashboard = ({ setAdminAuth }) => {
                   </form>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* VIEW: WEBSITE & APP TRAFFIC ANALYTICS */}
+          {activeTab === 'analytics' && (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                <div>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#2b313e', margin: 0 }}>
+                    Website &amp; App Traffic Analytics
+                  </h3>
+                  <p style={{ fontSize: '0.84rem', color: '#6c757d', margin: '4px 0 0' }}>
+                    Track website visits, download clicks, PWA app installs, and user registrations across all sites.
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                  <select
+                    value={analyticsWebsite}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setAnalyticsWebsite(val);
+                      fetchWebsiteAnalytics(val, analyticsPeriod);
+                    }}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '6px',
+                      border: '1px solid #ced4da',
+                      backgroundColor: '#ffffff',
+                      fontSize: '0.86rem',
+                      fontWeight: '700',
+                      color: '#2b313e',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <option value="all">All Websites</option>
+                    <option value="bharat_matka">Bharat Matka</option>
+                    <option value="sara567">Sara 567</option>
+                    <option value="dpboss">DPBoss 567</option>
+                    <option value="result_api">Result API Website</option>
+                  </select>
+
+                  <div style={{ display: 'inline-flex', backgroundColor: '#e9ecef', borderRadius: '6px', padding: '3px', gap: '3px' }}>
+                    {[
+                      { id: 'daily', label: 'Daily' },
+                      { id: 'weekly', label: 'Weekly' },
+                      { id: 'monthly', label: 'Monthly' },
+                      { id: 'yearly', label: 'Yearly' }
+                    ].map(p => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          setAnalyticsPeriod(p.id);
+                          fetchWebsiteAnalytics(analyticsWebsite, p.id);
+                        }}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '5px',
+                          border: 'none',
+                          fontSize: '0.8rem',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          backgroundColor: analyticsPeriod === p.id ? '#556ee6' : 'transparent',
+                          color: analyticsPeriod === p.id ? '#ffffff' : '#495057'
+                        }}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => fetchWebsiteAnalytics(analyticsWebsite, analyticsPeriod)}
+                    disabled={analyticsLoading}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 14px',
+                      borderRadius: '6px',
+                      border: '1px solid #556ee6',
+                      backgroundColor: '#556ee6',
+                      color: '#ffffff',
+                      fontSize: '0.82rem',
+                      fontWeight: '700',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <RefreshCw size={14} />
+                    <span>{analyticsLoading ? 'Loading...' : 'Refresh'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0', padding: '18px 20px', borderLeft: '4px solid #556ee6' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase' }}>Website Visits</div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '6px 0 4px' }}>{analyticsData.summary?.visits || 0}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Unique Visitors: <strong>{analyticsData.summary?.unique_visitors || 0}</strong></div>
+                </div>
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0', padding: '18px 20px', borderLeft: '4px solid #f59e0b' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase' }}>Download / Install Clicks</div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '6px 0 4px' }}>{analyticsData.summary?.download_clicks || 0}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Click Rate: <strong>{analyticsData.summary?.visits ? ((analyticsData.summary.download_clicks / analyticsData.summary.visits) * 100).toFixed(1) : '0.0'}%</strong></div>
+                </div>
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0', padding: '18px 20px', borderLeft: '4px solid #10b981' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase' }}>App Installs</div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '6px 0 4px' }}>{analyticsData.summary?.app_installs || 0}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Install Rate: <strong>{analyticsData.summary?.download_clicks ? ((analyticsData.summary.app_installs / analyticsData.summary.download_clicks) * 100).toFixed(1) : '0.0'}%</strong></div>
+                </div>
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0', padding: '18px 20px', borderLeft: '4px solid #ec4899' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase' }}>User Registrations</div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '6px 0 4px' }}>{analyticsData.summary?.registrations || 0}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Signup Conv: <strong>{analyticsData.summary?.visits ? ((analyticsData.summary.registrations / analyticsData.summary.visits) * 100).toFixed(1) : '0.0'}%</strong></div>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '24px' }}>
+                <DataTable
+                  headerTitle={`Website-wise Performance (${analyticsPeriod.toUpperCase()})`}
+                  data={analyticsData.by_website || []}
+                  loading={analyticsLoading}
+                  searchable={false}
+                  pagination={false}
+                  emptyMessage="No website analytics data available"
+                  columns={[
+                    {
+                      key: 'website_name',
+                      label: 'Website',
+                      sortable: true,
+                      render: (row) => (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAnalyticsWebsite(row.website_key);
+                            fetchWebsiteAnalytics(row.website_key, analyticsPeriod);
+                          }}
+                          style={{
+                            background: analyticsWebsite === row.website_key ? '#eff6ff' : 'transparent',
+                            border: 'none',
+                            padding: '4px 8px',
+                            borderRadius: '6px',
+                            fontWeight: '700',
+                            color: analyticsWebsite === row.website_key ? '#2563eb' : '#1e293b',
+                            cursor: 'pointer',
+                            textAlign: 'left'
+                          }}
+                        >
+                          {row.website_name}
+                        </button>
+                      )
+                    },
+                    { key: 'visits', label: 'Visits', sortable: true },
+                    { key: 'unique_visitors', label: 'Unique Visitors', sortable: true },
+                    {
+                      key: 'download_clicks',
+                      label: 'Download Clicks',
+                      sortable: true,
+                      render: (row) => <span style={{ color: '#d97706', fontWeight: '700' }}>{row.download_clicks}</span>
+                    },
+                    {
+                      key: 'app_installs',
+                      label: 'App Installs',
+                      sortable: true,
+                      render: (row) => <span style={{ color: '#059669', fontWeight: '700' }}>{row.app_installs}</span>
+                    },
+                    {
+                      key: 'registrations',
+                      label: 'Registrations',
+                      sortable: true,
+                      render: (row) => <span style={{ color: '#db2777', fontWeight: '700' }}>{row.registrations}</span>
+                    }
+                  ]}
+                />
+              </div>
+
+              <DataTable
+                headerTitle={`${analyticsPeriod.charAt(0).toUpperCase() + analyticsPeriod.slice(1)} Traffic & Conversion Report`}
+                data={analyticsData.timeline || []}
+                loading={analyticsLoading}
+                searchable={true}
+                searchPlaceholder="Search date / period..."
+                pagination={true}
+                defaultPageSize={10}
+                emptyMessage="No traffic events recorded yet for this period."
+                columns={[
+                  {
+                    key: 'label',
+                    label: 'Period',
+                    sortable: true,
+                    render: (row) => <span style={{ fontWeight: '700', color: '#1e293b' }}>{row.label}</span>
+                  },
+                  { key: 'visits', label: 'Visits', sortable: true },
+                  {
+                    key: 'download_clicks',
+                    label: 'Download Clicks',
+                    sortable: true,
+                    render: (row) => <span style={{ color: '#d97706', fontWeight: '700' }}>{row.download_clicks}</span>
+                  },
+                  {
+                    key: 'app_installs',
+                    label: 'App Installs',
+                    sortable: true,
+                    render: (row) => <span style={{ color: '#059669', fontWeight: '700' }}>{row.app_installs}</span>
+                  },
+                  {
+                    key: 'registrations',
+                    label: 'Registrations',
+                    sortable: true,
+                    render: (row) => <span style={{ color: '#db2777', fontWeight: '700' }}>{row.registrations}</span>
+                  }
+                ]}
+              />
+            </div>
+          )}
+
+          {/* VIEW: RESULT WEBSITE USERS LIST */}
+          {activeTab === 'result_api_users' && (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                <div>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#2b313e', margin: 0 }}>
+                    Result API Website Users List
+                  </h3>
+                  <p style={{ fontSize: '0.84rem', color: '#6c757d', margin: '4px 0 0' }}>
+                    Manage registered Result API developers, view API keys, request counts, and activate/disable access.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchResultApiUsers}
+                  disabled={resultApiUsersLoading}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: '1px solid #556ee6',
+                    backgroundColor: '#556ee6',
+                    color: '#ffffff',
+                    fontSize: '0.82rem',
+                    fontWeight: '700',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <RefreshCw size={14} />
+                  <span>{resultApiUsersLoading ? 'Loading...' : 'Refresh'}</span>
+                </button>
+              </div>
+
+              <DataTable
+                headerTitle={`Result API Registered Users (${resultApiUsers.length})`}
+                data={resultApiUsers}
+                loading={resultApiUsersLoading}
+                searchable={true}
+                searchPlaceholder="Search by name, email, phone, or API key..."
+                pagination={true}
+                defaultPageSize={10}
+                emptyMessage="No Result API Website users registered yet."
+                columns={[
+                  { key: 'id', label: '#', sortable: true },
+                  {
+                    key: 'name',
+                    label: 'Name',
+                    sortable: true,
+                    render: (row) => <span style={{ fontWeight: '700', color: '#1e293b' }}>{row.name}</span>
+                  },
+                  { key: 'email', label: 'Email', sortable: true },
+                  { key: 'phone', label: 'Phone', sortable: true, render: (row) => row.phone || '-' },
+                  {
+                    key: 'api_key',
+                    label: 'API Key',
+                    render: (row) => (
+                      <code style={{ backgroundColor: '#f1f5f9', padding: '3px 7px', borderRadius: '4px', fontSize: '0.75rem', color: '#0f172a' }}>
+                        {row.api_key}
+                      </code>
+                    )
+                  },
+                  { key: 'plan_name', label: 'Plan', sortable: true },
+                  {
+                    key: 'requests_count',
+                    label: 'API Calls',
+                    sortable: true,
+                    render: (row) => <span style={{ fontWeight: '700', color: '#2563eb' }}>{row.requests_count ?? 0}</span>
+                  },
+                  {
+                    key: 'plan_status',
+                    label: 'Status',
+                    sortable: true,
+                    render: (row) => (
+                      <span style={{
+                        padding: '3px 10px',
+                        borderRadius: '50px',
+                        fontSize: '0.74rem',
+                        fontWeight: '700',
+                        backgroundColor: row.plan_status === 'active' ? '#dcfce7' : '#fee2e2',
+                        color: row.plan_status === 'active' ? '#166534' : '#991b1b'
+                      }}>
+                        {row.plan_status === 'active' ? 'Active' : 'Disabled'}
+                      </span>
+                    )
+                  },
+                  {
+                    key: 'created_at',
+                    label: 'Registered',
+                    sortable: true,
+                    render: (row) => row.created_at ? new Date(row.created_at).toLocaleDateString('en-IN') : '-'
+                  },
+                  {
+                    key: 'actions',
+                    label: 'Action',
+                    render: (row) => (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleResultApiUserStatus(row)}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: '5px',
+                          border: 'none',
+                          fontSize: '0.75rem',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          backgroundColor: row.plan_status === 'active' ? '#ef4444' : '#10b981',
+                          color: '#ffffff'
+                        }}
+                      >
+                        {row.plan_status === 'active' ? 'Disable' : 'Activate'}
+                      </button>
+                    )
+                  }
+                ]}
+              />
             </div>
           )}
 

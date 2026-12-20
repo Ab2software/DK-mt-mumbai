@@ -3,6 +3,7 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const adminController = require('../controllers/adminController');
 const paymentController = require('../controllers/paymentController');
+const analyticsController = require('../controllers/analyticsController');
 const { verifyAdmin } = require('../middlewares/auth');
 
 // Admin Auth (Unprotected)
@@ -178,6 +179,13 @@ router.post('/set-auto-upi', verifyAdmin, paymentController.setAutoUpi);
 router.post('/payment-gateways/set-active', verifyAdmin, paymentController.setActiveGateway);
 router.post('/payment-gateways/update-gateway', verifyAdmin, paymentController.updateGatewayConfig);
 router.post('/payment-gateways/test-gateway', verifyAdmin, paymentController.testGatewayConnection);
+
+// Website & App Traffic Analytics
+router.get('/analytics', verifyAdmin, analyticsController.getAdminAnalytics);
+
+// Result API Website Users List
+router.get('/result-api-users', verifyAdmin, analyticsController.getResultApiUsers);
+router.post('/result-api-users/toggle-status', verifyAdmin, analyticsController.toggleResultApiUserStatus);
 router.post('/payment-gateways/set-mode', verifyAdmin, paymentController.setDepositMode);
 
 module.exports = router;

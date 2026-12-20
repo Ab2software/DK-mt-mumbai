@@ -172,8 +172,44 @@ function applyDownloadLinksToDOM() {
   });
 }
 
+async function trackSiteEvent(eventType) {
+  try {
+    let vid = localStorage.getItem('_bm_vid');
+    if (!vid) {
+      vid = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('_bm_vid', vid);
+    }
+    const payload = JSON.stringify({
+      website_key: 'bharat_matka',
+      event_type: eventType,
+      visitor_id: vid,
+      page_path: window.location.pathname || '/',
+      referrer: document.referrer || ''
+    });
+    if (eventType === 'download_click' && navigator.sendBeacon) {
+      navigator.sendBeacon(`${activeApiBase}/analytics/track`, payload);
+      return;
+    }
+    for (const base of CANDIDATE_API_BASES) {
+      try {
+        const res = await fetch(`${base}/analytics/track`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        });
+        if (res.ok) {
+          activeApiBase = base;
+          break;
+        }
+      } catch (e) {}
+    }
+  } catch (e) {}
+}
+
 async function triggerApkDownload(e) {
   if (e) e.preventDefault();
+  trackSiteEvent('download_click');
   window.location.href = `${getFrontendAppOrigin()}/?install=1`;
 }
 window.triggerApkDownload = triggerApkDownload;
@@ -183,6 +219,7 @@ window.triggerPwaInstall = triggerApkDownload;
 // INITIALIZATION
 // =========================================================================
 document.addEventListener('DOMContentLoaded', () => {
+  trackSiteEvent('visit');
   initEventListeners();
   renderWebsiteSliders(DEFAULT_WEBSITE_SLIDES);
   updateDomainBanner();

@@ -28,6 +28,25 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// Track PWA App Install for Admin Analytics
+const trackPwaInstall = () => {
+  try {
+    if (localStorage.getItem('_pwa_install_tracked')) return;
+    localStorage.setItem('_pwa_install_tracked', '1');
+    const apiBase = import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5001/api' : 'https://backend-mt-dk.onrender.com/api');
+    fetch(`${apiBase}/analytics/track`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ website_key: 'sara567', event_type: 'app_install', page_path: window.location.pathname }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+};
+window.addEventListener('appinstalled', trackPwaInstall);
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+  trackPwaInstall();
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

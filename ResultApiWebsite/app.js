@@ -91,7 +91,37 @@ const ENDPOINTS = [
 let selectedEndpoint = ENDPOINTS[0];
 let codeLang = 'curl';
 
+const ANALYTICS_TRACK_URL = (() => {
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    return 'http://localhost:5001/api/analytics/track';
+  }
+  return 'https://backend-mt-dk.onrender.com/api/analytics/track';
+})();
+
+function trackResultApiEvent(eventType) {
+  try {
+    let vid = localStorage.getItem('_rapi_vid');
+    if (!vid) {
+      vid = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('_rapi_vid', vid);
+    }
+    const payload = JSON.stringify({
+      website_key: 'result_api',
+      event_type: eventType,
+      visitor_id: vid,
+      page_path: window.location.pathname || '/',
+      referrer: document.referrer || ''
+    });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(ANALYTICS_TRACK_URL, payload);
+    } else {
+      fetch(ANALYTICS_TRACK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  trackResultApiEvent('visit');
   const baseEl = document.getElementById('dashBaseUrl');
   if (baseEl) baseEl.textContent = API_BASE;
   renderEndpointList();
@@ -143,6 +173,7 @@ async function handleRegister(e) {
     });
     const data = await res.json();
     if (data.success === '1') {
+      trackResultApiEvent('register');
       localStorage.setItem('result_api_token', data.token);
       renderUserDashboard(data.user);
       showAuthAlert('success', data.msg || 'Registered!');
@@ -171,6 +202,7 @@ async function handleLogin(e) {
     });
     const data = await res.json();
     if (data.success === '1') {
+      trackResultApiEvent('register');
       localStorage.setItem('result_api_token', data.token);
       renderUserDashboard(data.user);
     } else {

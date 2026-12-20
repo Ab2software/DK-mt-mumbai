@@ -5,6 +5,7 @@ const gameController = require('../controllers/gameController');
 const walletController = require('../controllers/walletController');
 const landingController = require('../controllers/landingController');
 const paymentController = require('../controllers/paymentController');
+const analyticsController = require('../controllers/analyticsController');
 const { verifyToken } = require('../middlewares/auth');
 
 // Public Landing Information & Live Results endpoints
@@ -271,6 +272,9 @@ router.get('/wallet/deposit-requests', verifyToken, walletController.getDepositR
 router.get('/payment/config', paymentController.getPublicPaymentConfig);
 router.post('/payment/create-order', verifyToken, paymentController.createOrder);
 router.post('/payment/submit-fund', verifyToken, paymentController.submitUpiFundRequest);
+
+// Public Website & PWA Traffic Analytics Tracking
+router.post('/analytics/track', express.text({ type: 'text/plain' }), analyticsController.trackEvent);
 router.post('/payment/verify-payment', verifyToken, paymentController.verifyPayment);
 router.post('/payment/cancel-order', verifyToken, paymentController.cancelOrder);
 router.post('/payment/webhook/:gateway', paymentController.handleWebhook);
