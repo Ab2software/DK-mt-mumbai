@@ -5,8 +5,7 @@ let analyticsTableReady = false;
 const WEBSITES = [
   { key: 'bharat_matka', name: 'Bharat Matka' },
   { key: 'sara567', name: 'Sara 567' },
-  { key: 'dpboss', name: 'DPBoss 567' },
-  { key: 'result_api', name: 'Result API Website' }
+  { key: 'dpboss', name: 'DPBoss 567' }
 ];
 
 function normalizeWebsiteKey(raw) {
@@ -106,7 +105,9 @@ exports.getAdminAnalytics = async (req, res) => {
       userDateCond = "STR_TO_DATE(SUBSTRING(date, 1, 10), '%Y-%m-%d') >= DATE_SUB(CURDATE(), INTERVAL 5 YEAR)";
     }
 
-    const whereSite = websiteFilter === 'all' ? '' : ' AND website_key = ?';
+    const whereSite = websiteFilter === 'all'
+      ? " AND website_key IN ('bharat_matka', 'sara567', 'dpboss')"
+      : ' AND website_key = ?';
     const siteParams = websiteFilter === 'all' ? [] : [websiteFilter];
 
     // 1. Summary from website_analytics
@@ -169,22 +170,6 @@ exports.getAdminAnalytics = async (req, res) => {
         const cnt = Number(r.cnt) || 0;
         dbRegBySite[key] = (dbRegBySite[key] || 0) + cnt;
         if (websiteFilter === 'all' || websiteFilter === key) {
-          dbRegTimeline[r.label] = (dbRegTimeline[r.label] || 0) + cnt;
-        }
-      });
-    } catch (e) {}
-
-    try {
-      const [apiUserRows] = await db.query(
-        `SELECT ${groupExpr} AS label, COUNT(*) AS cnt
-         FROM ResultApiUser
-         WHERE created_at >= DATE_SUB(NOW(), ${intervalSql})
-         GROUP BY label`
-      );
-      apiUserRows.forEach(r => {
-        const cnt = Number(r.cnt) || 0;
-        dbRegBySite.result_api += cnt;
-        if (websiteFilter === 'all' || websiteFilter === 'result_api') {
           dbRegTimeline[r.label] = (dbRegTimeline[r.label] || 0) + cnt;
         }
       });

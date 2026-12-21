@@ -8326,7 +8326,6 @@ const AdminDashboard = ({ setAdminAuth }) => {
                     <option value="bharat_matka">Bharat Matka</option>
                     <option value="sara567">Sara 567</option>
                     <option value="dpboss">DPBoss 567</option>
-                    <option value="result_api">Result API Website</option>
                   </select>
 
                   <div style={{ display: 'inline-flex', backgroundColor: '#e9ecef', borderRadius: '6px', padding: '3px', gap: '3px' }}>
