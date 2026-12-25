@@ -9,7 +9,13 @@ const { initChatSocket } = require('./socket/chatSocket');
 const PORT = process.env.PORT || 5000;
 
 // Enable CORS for frontend integration
-app.use(cors());
+app.use(cors({
+  origin: true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key']
+}));
+app.options('*', cors());
 
 // Parse JSON and URL-encoded bodies
 app.use(express.json({ limit: '50mb' }));
