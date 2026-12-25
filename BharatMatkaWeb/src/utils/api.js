@@ -1,8 +1,9 @@
 import axios from 'axios';
 
 const getBaseURL = () => {
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl && !String(envUrl).includes('backend-mt-dk.onrender.com')) {
+    return envUrl;
   }
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
