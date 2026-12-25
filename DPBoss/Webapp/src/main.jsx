@@ -33,7 +33,7 @@ const trackPwaInstall = () => {
   try {
     if (localStorage.getItem('_pwa_install_tracked')) return;
     localStorage.setItem('_pwa_install_tracked', '1');
-    const apiBase = import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5001/api' : 'https://backend-mt-dk.onrender.com/api');
+    const apiBase = import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5001/api' : 'https://dk-mt-backend.onrender.com/api');
     fetch(`${apiBase}/analytics/track`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

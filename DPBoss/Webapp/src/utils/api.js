@@ -9,15 +9,15 @@ const getBaseURL = () => {
     if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) {
       return 'http://localhost:5001/api';
     }
-    if (host.includes('backend-mt-dk.onrender.com')) {
-      return 'https://backend-mt-dk.onrender.com/api';
+    if (host.includes('dk-mt-backend.onrender.com')) {
+      return 'https://dk-mt-backend.onrender.com/api';
     }
     if (host.includes('gama567.biz')) {
       return `${window.location.origin}/api`;
     }
-    return 'https://backend-mt-dk.onrender.com/api';
+    return 'https://dk-mt-backend.onrender.com/api';
   }
-  return 'https://backend-mt-dk.onrender.com/api';
+  return 'https://dk-mt-backend.onrender.com/api';
 };
 
 const api = axios.create({

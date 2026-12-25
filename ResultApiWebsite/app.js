@@ -1,9 +1,9 @@
 const API_BASE = (() => {
-  if (typeof window === 'undefined') return 'https://backend-mt-dk.onrender.com';
+  if (typeof window === 'undefined') return 'https://dk-mt-backend.onrender.com';
   const { hostname, port, origin } = window.location;
   if (port === '5002' || port === '5001') return origin;
   if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:5001';
-  return 'https://backend-mt-dk.onrender.com';
+  return 'https://dk-mt-backend.onrender.com';
 })();
 
 const RESULT_API_PREFIX = '/api/results';
@@ -97,7 +97,7 @@ const ANALYTICS_TRACK_URL = (() => {
   if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
     return 'http://localhost:5001/api/analytics/track';
   }
-  return 'https://backend-mt-dk.onrender.com/api/analytics/track';
+  return 'https://dk-mt-backend.onrender.com/api/analytics/track';
 })();
 
 function trackResultApiEvent(eventType) {

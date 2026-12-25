@@ -22,7 +22,7 @@ const CANDIDATE_API_BASES = (() => {
     const explicitApi = urlParams.get('api');
     if (explicitApi) {
       if (explicitApi === 'local') candidates.push('http://localhost:5001/api');
-      else if (explicitApi === 'live') candidates.push('https://backend-mt-dk.onrender.com/api');
+      else if (explicitApi === 'live') candidates.push('https://dk-mt-backend.onrender.com/api');
       else candidates.push(explicitApi.replace(/\/$/, ''));
     }
   }
@@ -46,7 +46,7 @@ const CANDIDATE_API_BASES = (() => {
     candidates.push('/api');
   }
 
-  candidates.push('https://backend-mt-dk.onrender.com/api');
+  candidates.push('https://dk-mt-backend.onrender.com/api');
 
   return [...new Set(candidates)];
 })();
@@ -100,7 +100,7 @@ async function fetchFromApi(endpoint) {
 }
 
 const APK_STORE_FILE = 'apk/Sara-567.apk';
-const FALLBACK_BACKEND_APK = 'https://backend-mt-dk.onrender.com/api/download-apk';
+const FALLBACK_BACKEND_APK = 'https://dk-mt-backend.onrender.com/api/download-apk';
 
 const APK_CANDIDATES = [
   'apk/Sara-567.apk',
@@ -187,15 +187,15 @@ async function trackSiteEvent(eventType) {
       referrer: document.referrer || ''
     });
     if (eventType === 'download_click' && navigator.sendBeacon) {
-      const beaconTarget = activeApiBase.includes('backend-mt-dk.onrender.com') || activeApiBase.includes('localhost')
+      const beaconTarget = activeApiBase.includes('dk-mt-backend.onrender.com') || activeApiBase.includes('localhost')
         ? activeApiBase
-        : 'https://backend-mt-dk.onrender.com/api';
+        : 'https://dk-mt-backend.onrender.com/api';
       navigator.sendBeacon(`${beaconTarget}/analytics/track`, payload);
       return;
     }
     const bases = [...new Set([
       ...(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? ['http://localhost:5001/api'] : []),
-      'https://backend-mt-dk.onrender.com/api',
+      'https://dk-mt-backend.onrender.com/api',
       ...CANDIDATE_API_BASES
     ])];
     for (const base of bases) {

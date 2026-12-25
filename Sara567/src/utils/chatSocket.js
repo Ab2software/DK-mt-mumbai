@@ -10,7 +10,7 @@ const getWsURL = () => {
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     return `${protocol}//${window.location.hostname}:5001/ws/chat`;
   }
-  return 'wss://backend-mt-dk.onrender.com/ws/chat';
+  return 'wss://dk-mt-backend.onrender.com/ws/chat';
 };
 
 class ChatSocketManager {
